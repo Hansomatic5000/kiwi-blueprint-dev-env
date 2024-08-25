@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'home_page.dart'; // Importiere hier die HomePage
 
 class RegistrationScreen extends StatelessWidget {
   const RegistrationScreen({super.key});
@@ -19,22 +20,24 @@ class RegistrationScreen extends StatelessWidget {
         elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
               'Create an account',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
+                color: Colors.black87, // 90% Black coverage
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
             TextField(
               decoration: InputDecoration(
-                labelText: 'Full Name',
-                labelStyle: const TextStyle(color: Colors.black54),
+                hintText: 'Full Name',
+                hintStyle: const TextStyle(color: Colors.black54),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -47,8 +50,8 @@ class RegistrationScreen extends StatelessWidget {
             const SizedBox(height: 20),
             TextField(
               decoration: InputDecoration(
-                labelText: 'Email',
-                labelStyle: const TextStyle(color: Colors.black54),
+                hintText: 'Email',
+                hintStyle: const TextStyle(color: Colors.black54),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -62,8 +65,8 @@ class RegistrationScreen extends StatelessWidget {
             TextField(
               obscureText: true,
               decoration: InputDecoration(
-                labelText: 'Password',
-                labelStyle: const TextStyle(color: Colors.black54),
+                hintText: 'Password',
+                hintStyle: const TextStyle(color: Colors.black54),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -85,11 +88,38 @@ class RegistrationScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   backgroundColor: Colors.black,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10.0),
                   ),
                 ),
                 child: const Text(
                   'Create Account',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  // Temporär navigiere zur HomePage
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HomePage()),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+                  backgroundColor: Colors.grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                ),
+                child: const Text(
+                  'Login Anyway',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
