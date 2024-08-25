@@ -16,7 +16,9 @@ class OnboardingCompleted extends OnboardingState {}
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   OnboardingBloc() : super(OnboardingInitial()) {
     on<CompleteOnboardingEvent>((event, emit) {
+      print("CompleteOnboardingEvent received");
       emit(OnboardingCompleted());
     });
   }
 }
+

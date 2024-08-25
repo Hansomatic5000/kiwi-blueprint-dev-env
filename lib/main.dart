@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/presentation/bloc/counter_bloc.dart';
+import 'package:human_id/presentation/bloc/home_bloc.dart';
+import 'package:human_id/presentation/bloc/login_bloc.dart';
+import 'package:human_id/presentation/bloc/register_bloc.dart';
+import 'package:human_id/presentation/bloc/onboarding_bloc.dart';
 import 'package:human_id/presentation/pages/splash_screen.dart';
 
 void main() {
@@ -12,8 +16,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => CounterBloc(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => CounterBloc()),
+        BlocProvider(create: (context) => HomeBloc()),
+        BlocProvider(create: (context) => LoginBloc()),
+        BlocProvider(create: (context) => RegisterBloc()),
+        BlocProvider(create: (context) => OnboardingBloc()),
+      ],
       child: MaterialApp(
         title: 'HumanID',
         theme: ThemeData(

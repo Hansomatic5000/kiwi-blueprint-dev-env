@@ -3,92 +3,113 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'login_screen.dart';
 import 'package:human_id/presentation/bloc/onboarding_bloc.dart';
 
-class OnboardingPage extends StatelessWidget {
+class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
   @override
+  State<OnboardingPage> createState() => _OnboardingPageState();
+}
+
+class _OnboardingPageState extends State<OnboardingPage> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  // Separate Methode für die Navigation zur Login-Seite
+  void _navigateToLogin(BuildContext context) {
+    if (mounted) {
+      print("Navigating to LoginPage...");
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const LoginPage()),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => OnboardingBloc(),
-      child: BlocListener<OnboardingBloc, OnboardingState>(
-        listener: (context, state) {
-          if (state is OnboardingCompleted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const LoginPage()),
-            );
-          }
-        },
-        child: Scaffold(
-          backgroundColor: Colors.grey[200],
-          body: Column(
-            children: [
-              Expanded(
-                child: PageView.builder(
-                  controller: PageController(),
-                  onPageChanged: (page) {
-                    if (page == 2) {
+    return BlocListener<OnboardingBloc, OnboardingState>(
+      listener: (context, state) {
+        if (state is OnboardingCompleted) {
+          print("Onboarding completed, navigating to LoginPage");
+          _navigateToLogin(context);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.grey[200],
+        body: Column(
+          children: [
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (page) {
+                  setState(() {
+                    _currentPage = page;
+                  });
+                },
+                itemCount: onboardingData.length,
+                itemBuilder: (context, index) => OnboardingContent(
+                  icon: onboardingData[index]["icon"]!,
+                  title: onboardingData[index]["title"]!,
+                  description: onboardingData[index]["description"]!,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                onboardingData.length,
+                    (index) => buildDot(index),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_currentPage == onboardingData.length - 1) {
+                      print("Finish button pressed");
                       context.read<OnboardingBloc>().add(CompleteOnboardingEvent());
+                    } else {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeIn,
+                      );
                     }
                   },
-                  itemCount: 3,
-                  itemBuilder: (context, index) => OnboardingContent(
-                    icon: onboardingData[index]["icon"]!,
-                    title: onboardingData[index]["title"]!,
-                    description: onboardingData[index]["description"]!,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  onboardingData.length,
-                      (index) => buildDot(context, index),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      context.read<OnboardingBloc>().add(CompleteOnboardingEvent());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      backgroundColor: Colors.black,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    backgroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Text(
-                      'Continue',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                  ),
+                  child: Text(
+                    _currentPage == onboardingData.length - 1 ? 'Finish' : 'Continue',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 40),
-            ],
-          ),
+            ),
+            const SizedBox(height: 40),
+          ],
         ),
       ),
     );
   }
 
-  Container buildDot(BuildContext context, int index) {
+  Container buildDot(int index) {
     return Container(
       height: 10,
-      width: index == 0 ? 20 : 10,
+      width: _currentPage == index ? 20 : 10,
       margin: const EdgeInsets.only(right: 5),
       decoration: BoxDecoration(
-        color: index == 0 ? Colors.black : Colors.grey,
+        color: _currentPage == index ? Colors.black : Colors.grey,
         borderRadius: BorderRadius.circular(5),
       ),
     );

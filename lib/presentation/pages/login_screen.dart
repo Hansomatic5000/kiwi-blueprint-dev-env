@@ -8,6 +8,7 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("LoginPage built");
     return Scaffold(
       backgroundColor: Colors.grey[200],
       body: BlocProvider(
@@ -103,7 +104,7 @@ class LoginPage extends StatelessWidget {
                       child: const Text(
                         'Sign In',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: Colors.black,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
