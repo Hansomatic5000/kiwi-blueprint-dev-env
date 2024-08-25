@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart'; // Für die Datumsformatierung
+import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  _HomePageState createState() => _HomePageState();
+  HomePageState createState() => HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class HomePageState extends State<HomePage> {
   bool _isShiftRunning = false;
   DateTime? _shiftStartTime;
   final List<Map<String, dynamic>> _shifts = [];
@@ -16,7 +16,6 @@ class _HomePageState extends State<HomePage> {
   void _toggleShift() {
     setState(() {
       if (_isShiftRunning) {
-        // Schicht beenden
         final shiftEndTime = DateTime.now();
         final shiftDuration = shiftEndTime.difference(_shiftStartTime!);
         _shifts.insert(0, {
@@ -26,7 +25,6 @@ class _HomePageState extends State<HomePage> {
         });
         _isShiftRunning = false;
       } else {
-        // Schicht starten
         _shiftStartTime = DateTime.now();
         _isShiftRunning = true;
       }
@@ -59,31 +57,29 @@ class _HomePageState extends State<HomePage> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // Der drehende Fortschrittsindikator um den Button
                     if (_isShiftRunning)
                       TweenAnimationBuilder<double>(
                         tween: Tween<double>(begin: 0.0, end: 1.0),
-                        duration: const Duration(seconds: 1000), // Umdrehung in 42 Sekunden
+                        duration: const Duration(seconds: 42),
                         builder: (context, value, child) {
                           return Transform.rotate(
-                            angle: value * 6.3, // 6.3 radians entspricht einer vollen Umdrehung (2π)
+                            angle: value * 6.3,
                             child: SizedBox(
                               width: 180,
                               height: 180,
                               child: CircularProgressIndicator(
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.green.withOpacity(0.3)), // Grün mit 30% Deckkraft
+                                    Colors.green.withOpacity(0.3)),
                                 strokeWidth: 8.0,
                               ),
                             ),
                           );
                         },
                       ),
-                    // Der eigentliche Button
                     ElevatedButton(
                       onPressed: _toggleShift,
                       style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.all(80), // Große kreisrunde Form
+                        padding: const EdgeInsets.all(80),
                         backgroundColor: _isShiftRunning ? Colors.red : Colors.black,
                         shape: const CircleBorder(),
                       ),
@@ -109,7 +105,12 @@ class _HomePageState extends State<HomePage> {
             Expanded(
               flex: 2,
               child: _shifts.isEmpty
-                  ? const Center(child: Text('Noch keine Arbeitsstunden.', style: TextStyle(color: Colors.black54)))
+                  ? const Center(
+                child: Text(
+                  'Noch keine Arbeitsstunden.',
+                  style: TextStyle(color: Colors.black54),
+                ),
+              )
                   : ListView.builder(
                 itemCount: _shifts.length,
                 itemBuilder: (context, index) {
