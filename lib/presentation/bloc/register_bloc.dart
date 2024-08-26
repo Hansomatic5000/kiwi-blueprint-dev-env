@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 // Register Events
 abstract class RegisterEvent {}
@@ -61,7 +62,11 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
     on<RegisterSubmitted>((event, emit) async {
       emit(RegisterLoading());
       try {
-        // Implement registration logic here
+        // Firebase Registrierung
+        UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
         emit(RegisterSuccess());
       } catch (error) {
         emit(RegisterFailure(error.toString()));

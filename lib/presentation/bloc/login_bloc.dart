@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 // Login Events
 abstract class LoginEvent {}
@@ -50,7 +51,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginSubmitted>((event, emit) async {
       emit(LoginLoading());
       try {
-        // Implement authentication logic here
+        // Firebase Anmeldung
+        UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
         emit(LoginSuccess());
       } catch (error) {
         emit(LoginFailure(error.toString()));

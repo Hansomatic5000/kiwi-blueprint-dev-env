@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_core/firebase_core.dart'; // Firebase Core importieren
 import 'package:human_id/presentation/bloc/counter_bloc.dart';
 import 'package:human_id/presentation/bloc/home_bloc.dart';
 import 'package:human_id/presentation/bloc/login_bloc.dart';
@@ -7,7 +8,14 @@ import 'package:human_id/presentation/bloc/register_bloc.dart';
 import 'package:human_id/presentation/bloc/onboarding_bloc.dart';
 import 'package:human_id/presentation/pages/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    // Log error or show an error message
+    print('Failed to initialize Firebase: $e');
+  }
   runApp(const MyApp());
 }
 

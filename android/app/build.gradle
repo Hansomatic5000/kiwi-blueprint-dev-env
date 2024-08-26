@@ -2,6 +2,7 @@ plugins {
     id "com.android.application"
     id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services" // Hinzugefügt für Firebase
 }
 
 android {
@@ -47,4 +48,13 @@ dependencies {
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.appcompat:appcompat:1.6.1'
+
+    // Importiere die Firebase BoM (Bill of Materials)
+    implementation platform('com.google.firebase:firebase-bom:33.1.2')
+
+    // Füge die Firebase-Produkte hinzu, die du verwenden möchtest
+    implementation 'com.google.firebase:firebase-analytics'
 }
+
+// Stelle sicher, dass das Google Services Plugin verwendet wird
+apply plugin: 'com.google.gms.google-services'
