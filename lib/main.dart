@@ -1,21 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:firebase_core/firebase_core.dart'; // Firebase Core importieren
+import 'package:firebase_core/firebase_core.dart';
 import 'package:human_id/presentation/bloc/counter_bloc.dart';
 import 'package:human_id/presentation/bloc/home_bloc.dart';
 import 'package:human_id/presentation/bloc/login_bloc.dart';
 import 'package:human_id/presentation/bloc/register_bloc.dart';
 import 'package:human_id/presentation/bloc/onboarding_bloc.dart';
 import 'package:human_id/presentation/pages/splash_screen.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   try {
-    await Firebase.initializeApp();
+    if (kIsWeb) {
+      // Web-spezifische Firebase-Initialisierung
+      await Firebase.initializeApp(
+        options: const FirebaseOptions(
+            apiKey: "AIzaSyA01VUM6syPHYKVzX95M3glrayXlwF9ZeU",
+            authDomain: "human-id-agency.firebaseapp.com",
+            projectId: "human-id-agency",
+            storageBucket: "human-id-agency.appspot.com",
+            messagingSenderId: "98307099014",
+            appId: "1:98307099014:web:54405b5144356c305e8407",
+            measurementId: "G-KS4BWNRWE3"
+        ),
+      );
+    } else {
+      // Mobile-spezifische Firebase-Initialisierung
+      await Firebase.initializeApp();
+    }
   } catch (e) {
-    // Log error or show an error message
     print('Failed to initialize Firebase: $e');
   }
+
   runApp(const MyApp());
 }
 

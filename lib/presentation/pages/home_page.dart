@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'timetrack_screen.dart';
+import 'schedule_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:human_id/presentation/bloc/schedule_bloc.dart';
+import 'package:human_id/data/repositories/schedule_repository.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -9,131 +13,115 @@ class HomePage extends StatefulWidget {
 }
 
 class HomePageState extends State<HomePage> {
-  bool _isShiftRunning = false;
-  DateTime? _shiftStartTime;
-  final List<Map<String, dynamic>> _shifts = [];
+  int _selectedIndex = 0;
 
-  void _toggleShift() {
+  final ScheduleRepository _scheduleRepository = ScheduleRepository();
+
+  static const List<Map<String, dynamic>> _apps = [
+    {
+      'title': 'Time Tracking',
+      'icon': Icons.timer,
+      'screen': TimeTrackScreen(),
+    },
+    {
+      'title': 'Calendar',
+      'icon': Icons.calendar_today,
+      'screen': Placeholder(),
+    },
+    {
+      'title': 'Profile',
+      'icon': Icons.person,
+      'screen': Placeholder(),
+    },
+    {
+      'title': 'Settings',
+      'icon': Icons.settings,
+      'screen': Placeholder(),
+    },
+    {
+      'title': 'Schichtpläne',
+      'icon': Icons.group,
+      'screen': null,
+    },
+  ];
+
+  void _onItemTapped(int index) {
     setState(() {
-      if (_isShiftRunning) {
-        final shiftEndTime = DateTime.now();
-        final shiftDuration = shiftEndTime.difference(_shiftStartTime!);
-        _shifts.insert(0, {
-          'startTime': _shiftStartTime,
-          'endTime': shiftEndTime,
-          'duration': shiftDuration,
-        });
-        _isShiftRunning = false;
-      } else {
-        _shiftStartTime = DateTime.now();
-        _isShiftRunning = true;
-      }
+      _selectedIndex = index;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       appBar: AppBar(
-        title: const Text(
-          'Arbeitszeiterfassung',
-          style: TextStyle(
-            color: Colors.black87,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        title: const Text('My Apps', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.black,
       ),
-      body: Padding(
+      backgroundColor: Colors.grey[900],
+      body: GridView.builder(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (_isShiftRunning)
-                      TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0.0, end: 1.0),
-                        duration: const Duration(seconds: 42),
-                        builder: (context, value, child) {
-                          return Transform.rotate(
-                            angle: value * 6.3,
-                            child: SizedBox(
-                              width: 180,
-                              height: 180,
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.green.withOpacity(0.3)),
-                                strokeWidth: 8.0,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ElevatedButton(
-                      onPressed: _toggleShift,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.all(80),
-                        backgroundColor: _isShiftRunning ? Colors.red : Colors.black,
-                        shape: const CircleBorder(),
-                      ),
-                      child: Text(
-                        _isShiftRunning ? 'Ende Schicht' : 'Start Schicht',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Divider(),
-            const Text(
-              'Arbeitsplan',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.black87),
-            ),
-            Expanded(
-              flex: 2,
-              child: _shifts.isEmpty
-                  ? const Center(
-                child: Text(
-                  'Noch keine Arbeitsstunden.',
-                  style: TextStyle(color: Colors.black54),
-                ),
-              )
-                  : ListView.builder(
-                itemCount: _shifts.length,
-                itemBuilder: (context, index) {
-                  final shift = _shifts[index];
-                  final startTime = shift['startTime'] as DateTime;
-                  final endTime = shift['endTime'] as DateTime;
-                  final duration = shift['duration'] as Duration;
-
-                  return ListTile(
-                    title: Text(
-                      'Schicht am ${DateFormat('dd.MM.yyyy').format(startTime)}: Start: ${startTime.hour}:${startTime.minute.toString().padLeft(2, '0')} - Ende: ${endTime.hour}:${endTime.minute.toString().padLeft(2, '0')}',
-                      style: const TextStyle(color: Colors.black87),
-                    ),
-                    subtitle: Text(
-                      'Arbeitszeit: ${duration.inHours}h ${duration.inMinutes.remainder(60)}m',
-                      style: const TextStyle(color: Colors.black54),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 4,
+          crossAxisSpacing: 16.0,
+          mainAxisSpacing: 16.0,
         ),
+        itemCount: _apps.length,
+        itemBuilder: (context, index) {
+          final app = _apps[index];
+
+          return GestureDetector(
+            onTap: () {
+              if (app['screen'] == null && app['title'] == 'Schichtpläne') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => BlocProvider(
+                      create: (context) => ScheduleBloc(_scheduleRepository)..add(LoadObjectsEvent()),
+                      child: const ScheduleScreen(),
+                    ),
+                  ),
+                );
+              } else {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => app['screen']),
+                );
+              }
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.grey[700],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(app['icon'], size: 48, color: Colors.white),
+                  const SizedBox(height: 12),
+                  Text(
+                    app['title'],
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.grey[800],
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(icon: Icon(Icons.apps), label: 'Apps'),
+          BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Calendar'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Settings'),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.amber[800],
+        unselectedItemColor: Colors.white60,
+        onTap: _onItemTapped,
       ),
     );
   }

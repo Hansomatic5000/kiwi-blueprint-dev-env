@@ -1,14 +1,28 @@
 plugins {
     id "com.android.application"
     id "kotlin-android"
-    id "dev.flutter.flutter-gradle-plugin"
-    id "com.google.gms.google-services" // Hinzugefügt für Firebase
+    id "com.google.gms.google-services" // Für Firebase-Integration
 }
 
 android {
-    namespace = "com.example.human_id"
-    compileSdk = 34 // Aktualisiert auf die neueste SDK-Version
-    ndkVersion = flutter.ndkVersion
+    namespace = "com.idictive.human_id"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.idictive.human_id"
+        minSdk = 23
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -18,43 +32,22 @@ android {
     kotlinOptions {
         jvmTarget = "1.8"
     }
-
-    defaultConfig {
-        applicationId = "com.example.human_id"
-        minSdk = 21
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled true // Aktiviert Code-Shrinking
-            shrinkResources true // Entfernt ungenutzte Ressourcen
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
-        }
-    }
-}
-
-flutter {
-    source = "../.."
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.0"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0"
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'androidx.core:core-ktx:1.8.0'
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
 
-    // Importiere die Firebase BoM (Bill of Materials)
+    // Firebase BoM verwenden
     implementation platform('com.google.firebase:firebase-bom:33.1.2')
 
-    // Füge die Firebase-Produkte hinzu, die du verwenden möchtest
+    // Firebase-Produkte
     implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
 }
 
-// Stelle sicher, dass das Google Services Plugin verwendet wird
 apply plugin: 'com.google.gms.google-services'

@@ -158,10 +158,10 @@ class OnboardingContent extends StatelessWidget {
         const SizedBox(height: 20),
         Text(
           title,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: const Color.fromRGBO(0, 0, 0, 0.9),
+            color: Color.fromRGBO(0, 0, 0, 0.9),
           ),
         ),
         const SizedBox(height: 10),

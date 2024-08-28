@@ -1,11 +1,74 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:human_id/presentation/bloc/register_bloc.dart';
 import 'home_page.dart';
 
-class RegistrationScreen extends StatelessWidget {
+class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
+
+  @override
+  RegistrationScreenState createState() => RegistrationScreenState();
+}
+
+class RegistrationScreenState extends State<RegistrationScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  Future<void> _registerUser() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    // Enhanced logging
+    debugPrint('Attempting to register user with email: "$email" and password length: ${password.length}');
+    debugPrint('Email code units: ${email.codeUnits}');
+
+    // Check for email format
+    if (!_isValidEmail(email)) {
+      debugPrint('Invalid email format detected: "$email"');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid email format')),
+      );
+      return;
+    }
+
+    try {
+      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      debugPrint('User registered successfully: ${userCredential.user?.email}');
+
+      // Send email verification
+      await userCredential.user?.sendEmailVerification();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('User registered: ${userCredential.user?.email}. Please verify your email.')),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomePage()),
+        );
+      }
+    } catch (e) {
+      debugPrint('Failed to register user: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to register user: $e')),
+        );
+      }
+    }
+  }
+
+  bool _isValidEmail(String email) {
+    // Enhanced email validation with regex
+    final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
+    final isValid = emailRegex.hasMatch(email);
+    debugPrint('Email validation result for "$email": $isValid');
+    return isValid;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +88,8 @@ class RegistrationScreen extends StatelessWidget {
         create: (context) => RegisterBloc(),
         child: BlocListener<RegisterBloc, RegisterState>(
           listener: (context, state) {
-            if (state is RegisterSuccess) {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const HomePage()),
-              );
+            if (state is RegisterValid) {
+              _registerUser();
             } else if (state is RegisterFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(state.error)),
@@ -56,40 +116,22 @@ class RegistrationScreen extends StatelessWidget {
                     return Column(
                       children: [
                         TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Full Name',
-                            hintStyle: const TextStyle(color: Colors.black54),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12.0),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
-                          ),
-                          onChanged: (value) {
-                            context.read<RegisterBloc>().add(RegisterNameChanged(value));
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                        TextField(
+                          controller: _emailController,
                           decoration: InputDecoration(
                             hintText: 'Email',
                             hintStyle: const TextStyle(color: Colors.black54),
                             filled: true,
-                            fillColor: Colors.white,
+                            fillColor: Colors.black,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
                               borderSide: BorderSide.none,
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
                           ),
-                          onChanged: (value) {
-                            context.read<RegisterBloc>().add(RegisterEmailChanged(value));
-                          },
                         ),
                         const SizedBox(height: 20),
                         TextField(
+                          controller: _passwordController,
                           obscureText: true,
                           decoration: InputDecoration(
                             hintText: 'Password',
@@ -101,11 +143,7 @@ class RegistrationScreen extends StatelessWidget {
                               borderSide: BorderSide.none,
                             ),
                             contentPadding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 16.0),
-                            suffixIcon: const Icon(Icons.visibility_off, color: Colors.black54),
                           ),
-                          onChanged: (value) {
-                            context.read<RegisterBloc>().add(RegisterPasswordChanged(value));
-                          },
                         ),
                       ],
                     );
@@ -117,11 +155,9 @@ class RegistrationScreen extends StatelessWidget {
                   child: BlocBuilder<RegisterBloc, RegisterState>(
                     builder: (context, state) {
                       return ElevatedButton(
-                        onPressed: state is RegisterValid
-                            ? () {
+                        onPressed: () {
                           context.read<RegisterBloc>().add(RegisterSubmitted());
-                        }
-                            : null,
+                        },
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           backgroundColor: Colors.black,
@@ -132,36 +168,13 @@ class RegistrationScreen extends StatelessWidget {
                         child: const Text(
                           'Create Account',
                           style: TextStyle(
-                            color: Colors.black,
+                            color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
                         ),
                       );
                     },
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Center(
-                  child: RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: const TextStyle(color: Colors.black54),
-                      children: [
-                        const TextSpan(text: 'By clicking "Create Account," you agree to our '),
-                        TextSpan(
-                          text: 'Terms of Use.',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap = () {
-                              // Handle Terms of Use tap
-                            },
-                        ),
-                      ],
-                    ),
                   ),
                 ),
                 const SizedBox(height: 20),

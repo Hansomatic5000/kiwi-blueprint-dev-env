@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.idictive.humanid</string>
+	<string>com.example.humanId</string>
 	<key>PROJECT_ID</key>
 	<string>human-id-agency</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:98307099014:ios:ee557329250e11e35e8407</string>
+	<string>1:98307099014:ios:ff58e8056d11857e5e8407</string>
 </dict>
 </plist>
