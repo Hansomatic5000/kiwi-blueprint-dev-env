@@ -165,7 +165,6 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       emit(ScheduleLoading());
       try {
         print('DeleteShiftEvent: Schicht wird gelöscht: ${event.shiftId}');
-        // Finde die Schicht anhand der shiftId und bestimme die objectId
         final shift = repository.shifts.firstWhere((shift) => shift.id == event.shiftId);
         await repository.deleteShift(event.shiftId);
         final shifts = await repository.loadShiftsForObject(shift.objectId);

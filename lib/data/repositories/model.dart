@@ -1,8 +1,14 @@
 class ObjectEntity {
   final String id;
   final String name;
+  final List<ObjectEntity> subObjects;
 
-  ObjectEntity({required this.id, required this.name});
+  ObjectEntity({required this.id, required this.name, this.subObjects = const []});
+
+  @override
+  String toString() {
+    return 'ObjectEntity(id: $id, name: $name, subObjects: $subObjects)';
+  }
 }
 
 class Shift {

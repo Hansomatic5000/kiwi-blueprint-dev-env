@@ -2,11 +2,11 @@ import 'package:human_id/data/repositories/model.dart';  // Importiere das Model
 
 class ScheduleRepository {
   final List<ObjectEntity> _objects = [
-    ObjectEntity(id: '1', name: 'Objekt 1'),
-    ObjectEntity(id: '2', name: 'Objekt 2'),
-    ObjectEntity(id: '3', name: 'Objekt 3'),
-    ObjectEntity(id: '4', name: 'Objekt 4'),
-    ObjectEntity(id: '5', name: 'Objekt 5'),
+    ObjectEntity(id: '1', name: 'Objekt 1', subObjects: []),
+    ObjectEntity(id: '2', name: 'Objekt 2', subObjects: []),
+    ObjectEntity(id: '3', name: 'Objekt 3', subObjects: []),
+    ObjectEntity(id: '4', name: 'Objekt 4', subObjects: []),
+    ObjectEntity(id: '5', name: 'Objekt 5', subObjects: []),
   ];
 
   final List<Shift> _shifts = [
@@ -54,7 +54,7 @@ class ScheduleRepository {
   Future<List<Shift>> loadShiftsForObject(String objectId) async {
     final shiftsForObject = _shifts.where((shift) {
       print('Vergleich von objectId: $objectId mit shift.objectId: ${shift.objectId}');
-      return shift.objectId.toString() == objectId.toString();
+      return shift.objectId == objectId;
     }).toList();
 
     print('Lade Schichten für Objekt $objectId: ${shiftsForObject.length}');
