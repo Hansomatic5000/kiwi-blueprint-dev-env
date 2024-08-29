@@ -101,7 +101,7 @@ class HomePageState extends State<HomePage> {
                   const SizedBox(height: 12),
                   Text(
                     app['title'],
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
                 ],

@@ -1,13 +1,19 @@
 class ObjectEntity {
   final String id;
   final String name;
-  final List<ObjectEntity> subObjects;
+  final List<ObjectEntity> subObjects; // Möglichkeit für Teilobjekte
+  final List<Shift> shifts; // Schichten für dieses Teilobjekt
 
-  ObjectEntity({required this.id, required this.name, this.subObjects = const []});
+  ObjectEntity({
+    required this.id,
+    required this.name,
+    this.subObjects = const [],
+    this.shifts = const [],
+  });
 
   @override
   String toString() {
-    return 'ObjectEntity(id: $id, name: $name, subObjects: $subObjects)';
+    return 'ObjectEntity(id: $id, name: $name, subObjects: $subObjects, shifts: $shifts)';
   }
 }
 

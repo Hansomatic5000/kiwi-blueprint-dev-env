@@ -6,7 +6,10 @@ import 'package:human_id/presentation/bloc/home_bloc.dart';
 import 'package:human_id/presentation/bloc/login_bloc.dart';
 import 'package:human_id/presentation/bloc/register_bloc.dart';
 import 'package:human_id/presentation/bloc/onboarding_bloc.dart';
+import 'package:human_id/presentation/bloc/schedule_bloc.dart'; // Importiere ScheduleBloc
+import 'package:human_id/data/repositories/schedule_repository.dart'; // Importiere ScheduleRepository
 import 'package:human_id/presentation/pages/splash_screen.dart';
+import 'package:human_id/presentation/pages/schedule_screen.dart'; // Importiere ScheduleScreen
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 Future<void> main() async {
@@ -49,6 +52,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => LoginBloc()),
         BlocProvider(create: (context) => RegisterBloc()),
         BlocProvider(create: (context) => OnboardingBloc()),
+        BlocProvider(create: (context) => ScheduleBloc(ScheduleRepository())), // ScheduleBloc hinzufügen
       ],
       child: MaterialApp(
         title: 'HumanID',
@@ -89,6 +93,9 @@ class MyApp extends StatelessWidget {
           ),
         ),
         home: const SplashScreenPage(),
+        routes: {
+          '/schedule': (context) => const ScheduleScreen(), // Route für ScheduleScreen hinzufügen
+        },
       ),
     );
   }
