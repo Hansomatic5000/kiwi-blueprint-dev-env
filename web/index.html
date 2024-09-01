@@ -1,7 +1,20 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <base href="/">
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
@@ -18,32 +31,8 @@
 
   <title>human_id</title>
   <link rel="manifest" href="manifest.json">
-
-  <!-- Firebase SDKs als Module laden -->
-  <script type="module">
-    // Importiere die Firebase SDKs als ES-Module
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js";
-    import { getAuth } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-auth.js";
-    import { getFirestore } from "https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore.js";
-
-    // Firebase-Konfiguration
-    const firebaseConfig = {
-      apiKey: "AIzaSyA01VUM6syPHYKVzX95M3glrayXlwF9ZeU",
-      authDomain: "human-id-agency.firebaseapp.com",
-      projectId: "human-id-agency",
-      storageBucket: "human-id-agency.appspot.com",
-      messagingSenderId: "98307099014",
-      appId: "1:98307099014:web:54405b5144356c305e8407",
-      measurementId: "G-KS4BWNRWE3"
-    };
-
-    // Firebase initialisieren
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-  </script>
 </head>
 <body>
-<script src="flutter_bootstrap.js" async></script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
