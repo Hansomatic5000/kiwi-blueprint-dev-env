@@ -44,22 +44,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 itemCount: state.objects.length,
                 itemBuilder: (context, index) {
                   final object = state.objects[index];
-                  return ExpansionTile(
-                    title: Text(object.attributes['name'] ?? 'Unbenannt'),
-                    subtitle: Text('ID: ${object.id}'),
-                    children: _buildSubObjects(object),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.add_business),
-                          onPressed: () => _addSubObject(context, object.id),
-                          tooltip: 'Sub-Objekt hinzufügen',
-                        ),
-                        const Icon(Icons.expand_more),
-                      ],
-                    ),
-                  );
+                  final isRootObject = index == 0; // Das erste Objekt ist das Hauptobjekt
+                  final color = isRootObject ? Colors.blue[900]! : Colors.blue[700]!;
+                  return _buildObjectTile(object, color);
                 },
               );
             } else {
@@ -76,22 +63,73 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  Widget _buildObjectTile(ObjectEntity object, Color color) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8.0),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.2), // Dunklerer blauer Hintergrund für das Hauptobjekt
+        borderRadius: BorderRadius.circular(8.0),
+      ),
+      child: ExpansionTile(
+        title: Text(
+          object.attributes['name'] ?? 'Unbenannt',
+          style: TextStyle(color: color),
+        ),
+        subtitle: Text('ID: ${object.id}', style: TextStyle(color: color)),
+        children: _buildSubObjects(object),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.add_business, color: Colors.blue),
+              onPressed: () => _addSubObject(context, object.id),
+              tooltip: 'Teilobjekt hinzufügen',
+            ),
+            IconButton(
+              icon: const Icon(Icons.access_time, color: Colors.orange),
+              onPressed: () => _addShift(context, object.id),
+              tooltip: 'Schicht hinzufügen',
+            ),
+            IconButton(
+              icon: const Icon(Icons.person_add, color: Colors.green),
+              onPressed: () => _assignEmployee(context, object.id),
+              tooltip: 'Mitarbeiter hinzufügen',
+            ),
+            const Icon(Icons.expand_more),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildSubObjects(ObjectEntity object) {
     return object.subObjects.map((subObject) {
+      Color subObjectColor = subObject.type == 'SubObject'
+          ? Colors.purple
+          : (subObject.type == 'Shift' ? Colors.orange : Colors.green);
+
       return ExpansionTile(
-        title: Text(subObject.attributes['name'] ?? 'Unbenannt'),
-        subtitle: Text('ID: ${subObject.id}'),
+        title: Text(
+          subObject.attributes['name'] ?? 'Unbenannt',
+          style: TextStyle(color: subObjectColor),
+        ),
+        subtitle: Text('ID: ${subObject.id}', style: TextStyle(color: subObjectColor)),
         children: _buildSubObjects(subObject),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.access_time),
+              icon: const Icon(Icons.add_business, color: Colors.purple),
               onPressed: () => _addSubObject(context, subObject.id),
-              tooltip: 'Sub-Objekt hinzufügen',
+              tooltip: 'Teilobjekt hinzufügen',
             ),
             IconButton(
-              icon: const Icon(Icons.person_add),
+              icon: const Icon(Icons.access_time, color: Colors.orange),
+              onPressed: () => _addShift(context, subObject.id),
+              tooltip: 'Schicht hinzufügen',
+            ),
+            IconButton(
+              icon: const Icon(Icons.person_add, color: Colors.green),
               onPressed: () => _assignEmployee(context, subObject.id),
               tooltip: 'Mitarbeiter hinzufügen',
             ),
@@ -160,15 +198,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Sub-Objekt hinzufügen'),
+          title: const Text('Teilobjekt hinzufügen'),
           content: SingleChildScrollView(
             child: ListBody(
               children: <Widget>[
-                const Text('Geben Sie den Namen des Sub-Objekts ein:'),
+                const Text('Geben Sie den Namen des Teilobjekts ein:'),
                 TextField(
                   controller: nameController,
                   decoration: const InputDecoration(
-                    hintText: 'Sub-Objektname',
+                    hintText: 'Teilobjektname',
                   ),
                 ),
               ],
@@ -192,6 +230,56 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   );
                   BlocProvider.of<ScheduleBloc>(context)
                       .add(AddSubObjectEvent(parentId, newSubObject));
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _addShift(BuildContext context, String objectId) async {
+    final TextEditingController shiftController = TextEditingController();
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Schicht hinzufügen'),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: <Widget>[
+                const Text('Geben Sie den Namen der Schicht ein:'),
+                TextField(
+                  controller: shiftController,
+                  decoration: const InputDecoration(
+                    hintText: 'Schichtname',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Abbrechen'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Hinzufügen'),
+              onPressed: () {
+                if (shiftController.text.isNotEmpty) {
+                  final newShift = ObjectEntity(
+                    id: DateTime.now().millisecondsSinceEpoch.toString(),
+                    type: 'Shift',
+                    attributes: {'name': shiftController.text},
+                  );
+                  BlocProvider.of<ScheduleBloc>(context)
+                      .add(AddSubObjectEvent(objectId, newShift));
                   Navigator.of(context).pop();
                 }
               },

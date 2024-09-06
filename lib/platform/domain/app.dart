@@ -14,7 +14,7 @@ class App {
   App({required this.name, required this.version, this.isInstalled = false});
 
   static final Map<String, Widget Function()> _appScreens = {
-    'ScheduleApp': () => BlocProvider(
+    'PlanApp': () => BlocProvider(
       create: (context) => ScheduleBloc(
         repository: getIt<ObjectRepository<ObjectEntity>>(),
       ),

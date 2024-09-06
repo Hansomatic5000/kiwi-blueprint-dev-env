@@ -12,7 +12,7 @@ class PlatformRepositoryImpl implements PlatformRepository {
         name: 'Beispiel-Plattform',
         version: '1.0.0',
         installedApps: [
-          App(name: 'ScheduleApp', version: '1.0', isInstalled: false),
+          App(name: 'PlanApp', version: '1.0', isInstalled: false),
         ],
       );
       print('PlatformRepositoryImpl: Platform loaded: $platform'); // Debugging
