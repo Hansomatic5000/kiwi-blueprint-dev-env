@@ -1,7 +1,8 @@
+//lib/core/presentation/bloc/tenant_bloc.dart
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'tenant_event.dart';
 import 'tenant_state.dart';
-import 'package:human_id/core/domain/tenant.dart';
 import 'package:human_id/core/data/tenant_repository.dart';
 
 class TenantBloc extends Bloc<TenantEvent, TenantState> {

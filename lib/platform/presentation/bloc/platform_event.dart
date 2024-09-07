@@ -1,4 +1,4 @@
-// platform_event.dart
+//lib/platform/presentation/bloc/platform_event.dart
 
 import 'package:equatable/equatable.dart';
 
@@ -18,7 +18,7 @@ class LoadPlatformEvent extends PlatformEvent {
 
 class SubscribeAppEvent extends PlatformEvent {
   final String appName;
-  SubscribeAppEvent(this.appName);
+  const SubscribeAppEvent(this.appName);
 
   @override
   List<Object> get props => [appName];
@@ -26,7 +26,7 @@ class SubscribeAppEvent extends PlatformEvent {
 
 class UnsubscribeAppEvent extends PlatformEvent {
   final String appName;
-  UnsubscribeAppEvent(this.appName);
+  const UnsubscribeAppEvent(this.appName);
 
   @override
   List<Object> get props => [appName];

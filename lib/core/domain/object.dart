@@ -17,3 +17,4 @@ class ObjectEntity {
     this.relations = const [],
   });
 }
+

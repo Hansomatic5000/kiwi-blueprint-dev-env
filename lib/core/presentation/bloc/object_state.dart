@@ -1,3 +1,5 @@
+//lib/core/presentation/bloc/object_state.dart
+
 import 'package:equatable/equatable.dart';
 
 abstract class ObjectState<T> extends Equatable {

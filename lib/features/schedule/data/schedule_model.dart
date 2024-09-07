@@ -1,1 +1,1 @@
-// schedule_model.dart
+// lib/features/schedule/data/schedule_model.dart

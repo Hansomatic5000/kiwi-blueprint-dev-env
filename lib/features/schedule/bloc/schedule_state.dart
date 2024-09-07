@@ -1,3 +1,5 @@
+// lib/features/schedule/bloc/schedule_state.dart
+
 import 'package:equatable/equatable.dart';
 import 'package:human_id/core/domain/object.dart';
 

@@ -1,4 +1,4 @@
-// lib/core/domain/rule.dart
+//lib/core/domain/rule.dart
 
 class ObjectRule {
   final String ruleName;

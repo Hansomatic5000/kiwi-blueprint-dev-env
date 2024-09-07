@@ -1,3 +1,4 @@
+//lib/features/schedule/presentation/screens/schedule_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/core/domain/object.dart';
@@ -57,8 +58,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _createNewObject,
-        child: const Icon(Icons.add),
         tooltip: 'Neues Objekt hinzufügen',
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -76,7 +77,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           style: TextStyle(color: color),
         ),
         subtitle: Text('ID: ${object.id}', style: TextStyle(color: color)),
-        children: _buildSubObjects(object),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -98,6 +98,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             const Icon(Icons.expand_more),
           ],
         ),
+        children: _buildSubObjects(object),
       ),
     );
   }
@@ -114,7 +115,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           style: TextStyle(color: subObjectColor),
         ),
         subtitle: Text('ID: ${subObject.id}', style: TextStyle(color: subObjectColor)),
-        children: _buildSubObjects(subObject),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -136,6 +136,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             const Icon(Icons.expand_more),
           ],
         ),
+        children: _buildSubObjects(subObject),
       );
     }).toList();
   }

@@ -1,3 +1,5 @@
+//lib/core/presentation/bloc/tenant_state.dart
+
 import 'package:equatable/equatable.dart';
 import 'package:human_id/core/domain/tenant.dart';
 

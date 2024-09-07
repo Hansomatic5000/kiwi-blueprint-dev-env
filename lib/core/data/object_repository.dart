@@ -1,4 +1,4 @@
-// lib/core/data/object_repository.dart
+//lib/core/data/object_repository.dart
 
 abstract class ObjectRepository<T> {
   Future<List<T>> getObjectsByType(String type);

@@ -6,10 +6,10 @@ class DynamicScreen extends StatelessWidget {
   final Widget content;
 
   const DynamicScreen({
-    Key? key, // Add a 'key' parameter
+    super.key, // Add a 'key' parameter
     required this.title,
     required this.content,
-  }) : super(key: key); // Pass the 'key' to the super constructor
+  }); // Pass the 'key' to the super constructor
 
   @override
   Widget build(BuildContext context) {

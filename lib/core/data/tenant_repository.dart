@@ -1,3 +1,4 @@
+//lib/core/data/tenant_repository.dart
 import 'package:human_id/core/domain/tenant.dart';
 
 abstract class TenantRepository {

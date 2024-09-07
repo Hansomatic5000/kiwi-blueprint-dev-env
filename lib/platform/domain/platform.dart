@@ -1,24 +1,32 @@
-import 'package:human_id/platform/domain/app.dart';
+//lib/platform/domain/platform.dart
+
+import 'app.dart';
 
 class Platform {
-  final String name;
-  final String version;
-  List<App> installedApps;
+  final List<App> apps;
 
-  Platform({
-    required this.name,
-    required this.version,
-    List<App>? installedApps,
-  }) : installedApps = installedApps ?? [];
+  Platform({required this.apps});
 
-  // Method to clone the Platform with the same or modified properties
-  Platform copy({String? name, String? version, List<App>? installedApps}) {
+  // Kopiermethode, um den Zustand zu aktualisieren
+  Platform copyWith({List<App>? apps}) {
     return Platform(
-      name: name ?? this.name,
-      version: version ?? this.version,
-      installedApps: installedApps ?? List<App>.from(this.installedApps),
+      apps: apps ?? this.apps,
     );
   }
 
-  List<App> get apps => installedApps;
+  // Konvertiere ein Platform-Objekt in eine Map
+  Map<String, dynamic> toMap() {
+    return {
+      'apps': apps.map((app) => app.toMap()).toList(),
+    };
+  }
+
+  // Erstelle ein Platform-Objekt aus einer Map
+  factory Platform.fromMap(Map<String, dynamic> map) {
+    return Platform(
+      apps: (map['apps'] as List)
+          .map((appData) => App.fromMap(appData as Map<String, dynamic>))
+          .toList(),
+    );
+  }
 }

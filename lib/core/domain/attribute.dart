@@ -1,4 +1,4 @@
-// lib/core/domain/attribute.dart
+//lib/core/domain/attribute.dart
 
 class ObjectAttribute {
   final String name;

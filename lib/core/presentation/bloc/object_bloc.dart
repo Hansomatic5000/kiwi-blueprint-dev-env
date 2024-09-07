@@ -1,3 +1,5 @@
+//lib/core/presentation/bloc/object_bloc.dart
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/core/domain/object.dart';
 import 'package:human_id/core/data/object_repository.dart';

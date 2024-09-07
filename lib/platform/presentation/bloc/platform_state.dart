@@ -1,3 +1,5 @@
+//lib/platform/presentation/bloc/platform_state.dart
+
 import 'package:equatable/equatable.dart';
 import 'package:human_id/platform/domain/platform.dart';
 

@@ -1,4 +1,4 @@
-// lib/features/schedule/data/schedule_repository.dart
+//lib/features/schedule/data/schedule_repository.dart
 
 import 'package:human_id/core/domain/object.dart';
 

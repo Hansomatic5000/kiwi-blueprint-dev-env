@@ -1,3 +1,4 @@
+//lib/core/domain/tenant.dart
 class Tenant {
   final String id;
   final String name;
