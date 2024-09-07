@@ -1,5 +1,5 @@
 //lib/core/data/tenant_repository.dart
-import 'package:human_id/core/domain/tenant.dart';
+import 'package:human_id/core/domain/models/tenant.dart';
 
 abstract class TenantRepository {
   Future<void> registerTenant(Tenant tenant);

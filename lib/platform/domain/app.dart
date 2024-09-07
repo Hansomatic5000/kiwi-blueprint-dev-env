@@ -1,12 +1,11 @@
-//lib/platform/domain/app.dart
-
+// lib/platform/domain/app.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/features/schedule/presentation/screens/schedule_screen.dart';
 import 'package:human_id/features/schedule/bloc/schedule_bloc.dart';
 import 'package:human_id/features/schedule/data/schedule_repository_impl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // Make sure to import this
 
-// Definiere eine App-Klasse, die dynamisch Blocs und Bildschirme bereitstellt.
 class App {
   final String name;
   final String version;
@@ -24,11 +23,10 @@ class App {
       case 'ScheduleApp':
         return BlocProvider(
           create: (context) => ScheduleBloc(
-            repository: ScheduleRepositoryImpl(),
+            repository: ScheduleRepositoryImpl(FirebaseFirestore.instance), // Correctly passing FirebaseFirestore.instance
           ),
           child: const ScheduleScreen(),
         );
-    // Weitere Apps können hier hinzugefügt werden
       default:
         return Scaffold(
           appBar: AppBar(

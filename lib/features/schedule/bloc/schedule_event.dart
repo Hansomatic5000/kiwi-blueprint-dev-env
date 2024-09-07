@@ -1,7 +1,7 @@
 // lib/features/schedule/bloc/schedule_event.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:human_id/core/domain/object.dart';
+import 'package:human_id/core/domain/models/object.dart';
 
 abstract class ScheduleEvent extends Equatable {
   @override

@@ -1,8 +1,8 @@
 // lib/features/schedule/config/schedule_config.dart
 
 import 'package:human_id/core/config/object_config.dart';
-import 'package:human_id/core/domain/attribute.dart';
-import 'package:human_id/core/domain/relation.dart';
+import 'package:human_id/core/domain/models/attribute.dart';
+import 'package:human_id/core/domain/models/relation.dart';
 
 final scheduleAttributes = [
   ObjectAttribute(name: 'date', dataType: 'DateTime', isRequired: true),

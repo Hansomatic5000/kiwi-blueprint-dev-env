@@ -2,7 +2,7 @@
 
 import 'package:bloc/bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:human_id/platform/data/authentication_repository.dart';
+import 'package:human_id/core/auth/authentication_repository.dart';
 
 // Login Events
 abstract class LoginEvent {}

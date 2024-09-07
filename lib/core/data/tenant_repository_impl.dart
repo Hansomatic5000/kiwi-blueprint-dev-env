@@ -1,6 +1,6 @@
 //lib/core/data/tenant_repository_impl.dart
-import 'tenant_repository.dart';
-import '../domain/tenant.dart';
+import 'repositories/tenant_repository.dart';
+import '../domain/models/tenant.dart';
 
 class TenantRepositoryImpl extends TenantRepository {
   final List<Tenant> _tenants = [];

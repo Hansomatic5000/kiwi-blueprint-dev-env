@@ -1,109 +1,68 @@
-//lib/features/schedule/data/schedule_repository_impl.dart
-import 'package:human_id/core/data/object_repository.dart';
-import 'package:human_id/core/domain/object.dart';
-import 'package:human_id/core/domain/relation.dart' as relation;
-import 'package:collection/collection.dart';
+// lib/features/schedule/data/schedule_repository_impl.dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:human_id/core/data/repositories/object_repository.dart';
+import 'package:human_id/core/domain/models/object.dart';
+import 'package:human_id/infrastructure/data_transfer_objects/object_dto.dart';
 
-class ScheduleRepositoryImpl implements ObjectRepository<ObjectEntity> {
-  final List<ObjectEntity> _objects = [
-    ObjectEntity(
-      id: '1',
-      type: 'Building',
-      attributes: {'name': 'Rathaus'},
-      subObjects: [
-        ObjectEntity(
-          id: '1-1',
-          type: 'Shift',
-          attributes: {'name': 'Pforte Schicht'},
-          subObjects: [
-            ObjectEntity(
-              id: 'E1',
-              type: 'Employee',
-              attributes: {'name': 'Kalle'},
-            ),
-            ObjectEntity(
-              id: 'E2',
-              type: 'Employee',
-              attributes: {'name': 'Youssuf'},
-            ),
-          ],
-        ),
-        ObjectEntity(
-          id: '1-2',
-          type: 'Shift',
-          attributes: {'name': 'Hintereingang Schicht'},
-          subObjects: [
-            ObjectEntity(
-              id: 'E3',
-              type: 'Employee',
-              attributes: {'name': 'Pikachu'},
-            ),
-          ],
-        ),
-      ],
-    ),
-    ObjectEntity(
-      id: '2',
-      type: 'Building',
-      attributes: {'name': 'Krankenhaus'},
-      subObjects: [
-        ObjectEntity(
-          id: '2-1',
-          type: 'Shift',
-          attributes: {'name': 'Notaufnahme Schicht'},
-          subObjects: [],
-        ),
-      ],
-    ),
-  ];
+class ScheduleRepositoryImpl implements ObjectRepository {
+  final FirebaseFirestore firestore;
+
+  ScheduleRepositoryImpl(this.firestore);
 
   @override
   Future<List<ObjectEntity>> getObjectsByType(String type) async {
-    return _objects.where((obj) => obj.type == type).toList();
+    print('Fetching objects of type: $type'); // Debugging
+    var snapshot = await firestore.collection('objects').where('type', isEqualTo: type).get();
+    var objects = snapshot.docs.map((doc) => ObjectDTO.fromFirestore(doc).toEntity()).toList();
+    print('Fetched objects: $objects'); // Debugging
+    return objects;
   }
 
   @override
   Future<ObjectEntity?> getObjectById(String id) async {
-    return _objects.firstWhereOrNull((obj) => obj.id == id);
+    print('Fetching object by ID: $id'); // Debugging
+    var doc = await firestore.collection('objects').doc(id).get();
+    if (doc.exists) {
+      print('Found object: ${doc.data()}'); // Debugging
+      return ObjectDTO.fromFirestore(doc).toEntity();
+    }
+    print('No object found with ID: $id'); // Debugging
+    return null;
   }
+
 
   @override
   Future<void> addObject(ObjectEntity object) async {
-    _objects.add(object);
+    await firestore.collection('objects').doc(object.id).set(ObjectDTO.fromEntity(object).toFirestore());
   }
 
   @override
   Future<void> addSubObject(String parentObjectId, ObjectEntity subObject) async {
-    final parent = await getObjectById(parentObjectId);
-    if (parent != null) {
-      parent.subObjects.add(subObject);
+    var parentDoc = await firestore.collection('objects').doc(parentObjectId).get();
+    if (parentDoc.exists) {
+      var parentData = parentDoc.data();
+      var subObjectsList = List<Map<String, dynamic>>.from(parentData?['subObjects'] ?? []);
+      subObjectsList.add(ObjectDTO.fromEntity(subObject).toFirestore());
+      await firestore.collection('objects').doc(parentObjectId).update({'subObjects': subObjectsList});
     } else {
-      throw Exception('Parent object not found');
+      throw Exception("Parent object not found");
     }
   }
 
   @override
   Future<void> updateObject(ObjectEntity object) async {
-    final index = _objects.indexWhere((obj) => obj.id == object.id);
-    if (index != -1) {
-      _objects[index] = object;
-    } else {
-      throw Exception('Object not found');
-    }
+    await firestore.collection('objects').doc(object.id).update(ObjectDTO.fromEntity(object).toFirestore());
   }
 
   @override
   Future<void> deleteObject(String objectId) async {
-    _objects.removeWhere((obj) => obj.id == objectId);
+    await firestore.collection('objects').doc(objectId).delete();
   }
 
   @override
   Future<void> assignRelation(String objectId, String relatedObjectId, String relationType) async {
-    final object = await getObjectById(objectId);
-    if (object != null) {
-      object.relations.add(relation.ObjectRelation(relatedObjectId: relatedObjectId, relationType: relationType));
-    } else {
-      throw Exception('Object not found');
-    }
+    await firestore.collection('objects').doc(objectId).update({
+      'relations': FieldValue.arrayUnion([{'relatedObjectId': relatedObjectId, 'relationType': relationType}])
+    });
   }
 }

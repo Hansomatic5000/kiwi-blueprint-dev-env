@@ -1,7 +1,7 @@
 //lib/features/schedule/presentation/screens/schedule_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:human_id/core/domain/object.dart';
+import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/features/schedule/bloc/schedule_bloc.dart';
 import 'package:human_id/features/schedule/bloc/schedule_event.dart';
 import 'package:human_id/features/schedule/bloc/schedule_state.dart';

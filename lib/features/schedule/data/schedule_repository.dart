@@ -1,6 +1,6 @@
 //lib/features/schedule/data/schedule_repository.dart
 
-import 'package:human_id/core/domain/object.dart';
+import 'package:human_id/core/domain/models/object.dart';
 
 abstract class ScheduleRepository {
   Future<List<ObjectEntity>> getObjectsByType(String type);

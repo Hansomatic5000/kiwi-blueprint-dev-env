@@ -1,7 +1,7 @@
 // lib/core/config/object_config.dart
 
-import '../domain/attribute.dart';
-import '../domain/relation.dart';
+import '../domain/models/attribute.dart';
+import 'package:human_id/core/domain/models/relation.dart';
 // import '../domain/rule.dart';
 
 class ObjectConfig {

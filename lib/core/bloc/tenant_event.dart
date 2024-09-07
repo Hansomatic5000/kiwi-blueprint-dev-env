@@ -1,6 +1,6 @@
 //lib/core/presentation/bloc/tenant_event.dart
 import 'package:equatable/equatable.dart';
-import 'package:human_id/core/domain/tenant.dart';
+import 'package:human_id/core/domain/models/tenant.dart';
 
 abstract class TenantEvent extends Equatable {
   @override

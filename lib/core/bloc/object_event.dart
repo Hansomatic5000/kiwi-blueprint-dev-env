@@ -1,7 +1,7 @@
 //lib/core/presentation/bloc/object_event.dart
 
 import 'package:equatable/equatable.dart';
-import 'package:human_id/core/domain/object.dart';
+import 'package:human_id/core/domain/models/object.dart';
 
 abstract class ObjectEvent<T extends ObjectEntity> extends Equatable {
   const ObjectEvent();
