@@ -51,7 +51,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             var apps = state.platform.apps;
 
             return GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 4),
               itemCount: apps.length,
               itemBuilder: (context, index) {
                 final app = apps[index];
@@ -66,15 +67,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ElevatedButton(
                           onPressed: () {
                             if (app.isInstalled) {
-                              context.read<PlatformBloc>().add(UnsubscribeAppEvent(app.name));
+                              context.read<PlatformBloc>().add(
+                                  UnsubscribeAppEvent(app.name));
                             } else {
-                              context.read<PlatformBloc>().add(SubscribeAppEvent(app.name));
+                              context.read<PlatformBloc>().add(
+                                  SubscribeAppEvent(app.name));
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: app.isInstalled ? Colors.red : Colors.green,
+                            backgroundColor: app.isInstalled
+                                ? Colors.red
+                                : Colors.green,
                           ),
-                          child: Text(app.isInstalled ? 'Deinstallieren' : 'Abonnieren'),
+                          child: Text(app.isInstalled
+                              ? 'Deinstallieren'
+                              : 'Abonnieren'),
                         ),
                       ],
                     ),
@@ -93,11 +100,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // Navigation zur jeweiligen App basierend auf der dynamischen Konfiguration
   void _navigateToApp(BuildContext context, App app) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => app.buildAppScreen(context), // Dynamischer App-Screen
-      ),
-    );
+    if (app.isInstalled) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              app.buildAppScreen(context), // Navigate to the app's screen
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${app.name} is not installed.')),
+      );
+    }
   }
 }

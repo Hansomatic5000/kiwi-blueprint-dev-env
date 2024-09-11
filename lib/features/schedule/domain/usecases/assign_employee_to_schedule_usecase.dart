@@ -1,4 +1,4 @@
-// lib/features/schedule/domain/usecases/assign_employee_to_shift_usecase.dart
+// lib/features/schedule/domain/usecases/assign_employee_to_shift_use_case.dart
 import 'package:human_id/core/data/repositories/object_repository.dart';
 import 'package:human_id/core/domain/models/object.dart';
 

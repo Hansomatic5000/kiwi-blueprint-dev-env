@@ -18,61 +18,58 @@ class ObjectDTO {
   });
 
   factory ObjectDTO.fromFirestore(DocumentSnapshot doc) {
-    var data = doc.data() as Map<String, dynamic>?; // Sicherstellen, dass Null-Handling vorhanden ist
-    print('Loading data for docId: ${doc.id}, data: $data'); // Debugging
-    if (data == null) {
-      throw StateError('Received null data from Firestore for document with ID: ${doc.id}');
-    }
-    return ObjectDTO.fromMap(data);
+    var data = doc.data() as Map<String, dynamic>? ?? {};
+    print('Data fetched from Firestore for document ${doc.id}: $data');
+    return ObjectDTO.fromMap(doc.id, data);
   }
 
-  factory ObjectDTO.fromMap(Map<String, dynamic> map) {
-    print('Converting map to ObjectDTO: $map'); // Debugging
+  static ObjectDTO fromMap(String docId, Map<String, dynamic> map) {
+    print('Converting Firestore data to DTO for $docId: $map');
+    List<ObjectDTO> subObjects = (map['subObjects'] as List<dynamic>? ?? [])
+        .map((item) => ObjectDTO.fromMap(item['id'] ?? 'sub_default', item as Map<String, dynamic>))
+        .toList();
+
     return ObjectDTO(
-      id: map['id'] as String? ?? 'default_id', // Default-Wert, falls null
-      type: map['type'] as String? ?? 'default_type',
-      attributes: map['attributes'] as Map<String, dynamic>? ?? {},
-      subObjects: (map['subObjects'] as List<dynamic>? ?? [])
-          .map((item) => ObjectDTO.fromMap(item as Map<String, dynamic>? ?? {})) // Sicherstellen, dass item nicht null ist
-          .toList(),
+      id: docId,
+      type: map['type'] ?? 'default_type',
+      attributes: map['attributes'] ?? {},
+      subObjects: subObjects,
       relations: (map['relations'] as List<dynamic>? ?? [])
-          .map((item) => ObjectRelationDTO.fromMap(item as Map<String, dynamic>? ?? {})) // Sicherstellen, dass item nicht null ist
+          .map((item) => ObjectRelationDTO.fromMap(item as Map<String, dynamic>))
           .toList(),
     );
   }
 
+  // Die fromEntity Methode hinzugefügt
+  static ObjectDTO fromEntity(ObjectEntity entity) {
+    return ObjectDTO(
+      id: entity.id,
+      type: entity.type,
+      attributes: entity.attributes,
+      subObjects: entity.subObjects.map(fromEntity).toList(),
+      relations: entity.relations.map(ObjectRelationDTO.fromRelation).toList(),
+    );
+  }
 
   Map<String, dynamic> toFirestore() {
-    var data = {
+    print('Converting DTO to Firestore format for object: $id');
+    return {
       'id': id,
       'type': type,
       'attributes': attributes,
       'subObjects': subObjects.map((sub) => sub.toFirestore()).toList(),
       'relations': relations.map((rel) => rel.toMap()).toList(),
     };
-    print('Converting ObjectDTO to map for Firestore: $data'); // Debugging
-    return data;
   }
 
   ObjectEntity toEntity() {
-    print('Converting ObjectDTO to ObjectEntity: $this'); // Debugging
+    print('Converting DTO to Entity for object: $id with attributes: $attributes');
     return ObjectEntity(
       id: id,
       type: type,
       attributes: attributes,
       subObjects: subObjects.map((dto) => dto.toEntity()).toList(),
       relations: relations.map((dto) => dto.toRelation()).toList(),
-    );
-  }
-
-  static ObjectDTO fromEntity(ObjectEntity entity) {
-    print('Converting ObjectEntity to ObjectDTO: $entity'); // Debugging
-    return ObjectDTO(
-      id: entity.id,
-      type: entity.type,
-      attributes: entity.attributes,
-      subObjects: entity.subObjects.map((sub) => ObjectDTO.fromEntity(sub)).toList(),
-      relations: entity.relations.map((rel) => ObjectRelationDTO.fromRelation(rel)).toList(),
     );
   }
 }
