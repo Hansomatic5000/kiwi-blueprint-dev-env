@@ -1,5 +1,5 @@
 //lib/platform/presentation/bloc/platform_event.dart
-
+import 'package:human_id/platform/domain/app.dart';  // Add this import
 import 'package:equatable/equatable.dart';
 
 abstract class PlatformEvent extends Equatable {
@@ -30,4 +30,13 @@ class UnsubscribeAppEvent extends PlatformEvent {
 
   @override
   List<Object> get props => [appName];
+}
+
+class ReorderAppsEvent extends PlatformEvent {
+  final List<App> reorderedApps;
+
+  const ReorderAppsEvent(this.reorderedApps);
+
+  @override
+  List<Object> get props => [reorderedApps];
 }

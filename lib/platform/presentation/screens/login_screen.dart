@@ -1,4 +1,3 @@
-//lib/platform/presentation/screens/login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/core/auth/login_bloc.dart';
@@ -17,39 +16,67 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Login')),
+      backgroundColor: Colors.white, // Weißer Hintergrund für Minimalismus
+      appBar: AppBar(
+        title: const Text('Login', style: TextStyle(color: Colors.white)), // Weißer Text
+        backgroundColor: Colors.black, // Schwarze AppBar für Kontrast
+        elevation: 0, // Kein Schatten für einen saubereren Look
+      ),
       body: BlocListener<LoginBloc, LoginState>(
         listener: (context, state) {
           if (state is LoginLoading) {
-            // Zeige einen Lade-Indikator während der Anmeldung
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Anmeldung läuft...')),
             );
           } else if (state is LoginSuccess) {
-            // Leite zum Dashboard um, wenn die Anmeldung erfolgreich ist
             Navigator.pushReplacementNamed(context, '/dashboard');
           } else if (state is LoginFailure) {
-            // Zeige Fehlermeldung
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Fehler bei der Anmeldung: ${state.error}')),
             );
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              TextField(
+              TextFormField(
                 controller: _emailController,
-                decoration: const InputDecoration(labelText: 'E-Mail'),
-              ),
-              TextField(
-                controller: _passwordController,
-                decoration: const InputDecoration(labelText: 'Passwort'),
-                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'E-Mail',
+                  labelStyle: TextStyle(color: Colors.black54),
+                  prefixIcon: Icon(Icons.email, color: Colors.black),
+                  border: OutlineInputBorder(),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Colors.black),
+                  ),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                style: TextStyle(color: Colors.black),
               ),
               const SizedBox(height: 20),
+              TextFormField(
+                controller: _passwordController,
+                decoration: InputDecoration(
+                  labelText: 'Passwort',
+                  labelStyle: TextStyle(color: Colors.black54),
+                  prefixIcon: Icon(Icons.lock, color: Colors.black),
+                  border: OutlineInputBorder(),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Colors.black),
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(Icons.visibility, color: Colors.black),
+                    onPressed: () {
+                      // Logik zum Umschalten der Passwort-Sichtbarkeit
+                    },
+                  ),
+                ),
+                obscureText: true,
+                style: TextStyle(color: Colors.black),
+              ),
+              const SizedBox(height: 30),
               ElevatedButton(
                 onPressed: () {
                   context.read<LoginBloc>().loginUser(
@@ -57,7 +84,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     _passwordController.text,
                   );
                 },
-                child: const Text('Anmelden'),
+                child: const Text('Anmelden', style: TextStyle(color: Colors.white)), // Weißer Text
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4.0), // Weniger runde Ecken
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
+                ),
               ),
             ],
           ),

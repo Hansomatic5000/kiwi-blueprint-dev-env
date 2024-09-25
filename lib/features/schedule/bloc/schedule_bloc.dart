@@ -1,23 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:human_id/core/data/repositories/object_repository.dart';
+import 'package:human_id/features/schedule/data/schedule_repository.dart'; // Adjusted import
 import 'package:human_id/core/domain/models/object.dart';
 import 'schedule_event.dart';
 import 'schedule_state.dart';
 
 class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
-  final ObjectRepository repository;
+  final ScheduleRepository repository;
 
   ScheduleBloc({required this.repository}) : super(ScheduleLoading()) {
     on<LoadObjectsEvent>((event, emit) async {
       emit(ScheduleLoading());
       try {
         List<ObjectEntity> objects = await repository.getObjectsByType(event.objectType);
-        if(objects.isEmpty) {
-          print("No objects found for type ${event.objectType}");
+        Map<String, List<ObjectEntity>> shiftsMap = {};
+        Map<String, List<ObjectEntity>> employeesMap = {};
+
+        for (var object in objects) {
+          var shifts = await repository.getShiftsByObject(object.id);
+          shiftsMap[object.id] = shifts;
+          for (var shift in shifts) {
+            var employees = await repository.getEmployeesByShift(shift.id);
+            employeesMap[shift.id] = employees;
+          }
         }
-        emit(ScheduleObjectsLoaded(objects));
+
+        emit(ScheduleObjectsLoaded(objects, shiftsMap, employeesMap));  // Correct constructor call
       } catch (e) {
-        print("Error loading objects: $e"); // Log the error
         emit(ScheduleError(e.toString()));
       }
     });
@@ -26,7 +34,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       try {
         await repository.addObject(event.object);
         List<ObjectEntity> objects = await repository.getObjectsByType(event.object.type);
-        emit(ScheduleObjectsLoaded(objects));
+        emit(ScheduleObjectsLoaded(objects, {}, {}));  // Correct constructor call
       } catch (e) {
         emit(ScheduleError(e.toString()));
       }
@@ -36,17 +44,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       try {
         await repository.addSubObject(event.parentObjectId, event.subObject);
         List<ObjectEntity> objects = await repository.getObjectsByType(event.subObject.type);
-        emit(ScheduleObjectsLoaded(objects));
-      } catch (e) {
-        emit(ScheduleError(e.toString()));
-      }
-    });
-
-    on<AssignEmployeeEvent>((event, emit) async {
-      try {
-        await repository.assignRelation(event.objectId, event.employeeId, 'employee');
-        List<ObjectEntity> objects = await repository.getObjectsByType('Shift');
-        emit(ScheduleObjectsLoaded(objects));
+        emit(ScheduleObjectsLoaded(objects, {}, {}));  // Correct constructor call
       } catch (e) {
         emit(ScheduleError(e.toString()));
       }

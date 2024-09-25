@@ -29,10 +29,17 @@ class ObjectDTO {
         .map((item) => ObjectDTO.fromMap(item['id'] ?? 'sub_default', item as Map<String, dynamic>))
         .toList();
 
+    // Zusicherung, dass Attribute explizit gesetzt werden
+    Map<String, dynamic> attributes = {
+      'name': map['name'],
+      'location': map['location'], // Beispiel, füge hier weitere Felder hinzu
+      ...map['attributes'] ?? {}
+    };
+
     return ObjectDTO(
       id: docId,
       type: map['type'] ?? 'default_type',
-      attributes: map['attributes'] ?? {},
+      attributes: attributes,
       subObjects: subObjects,
       relations: (map['relations'] as List<dynamic>? ?? [])
           .map((item) => ObjectRelationDTO.fromMap(item as Map<String, dynamic>))
@@ -40,7 +47,6 @@ class ObjectDTO {
     );
   }
 
-  // Die fromEntity Methode hinzugefügt
   static ObjectDTO fromEntity(ObjectEntity entity) {
     return ObjectDTO(
       id: entity.id,

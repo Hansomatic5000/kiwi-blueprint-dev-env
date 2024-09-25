@@ -26,8 +26,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black, // Schwarzer Hintergrund
       appBar: AppBar(
-        title: const Text('Objektverwaltung'),
+        title: const Text('Objektverwaltung', style: TextStyle(color: Colors.orangeAccent)),
+        backgroundColor: Colors.black, // Schwarze AppBar mit orangefarbenem Text
+        elevation: 0,
       ),
       body: BlocConsumer<ScheduleBloc, ScheduleState>(
         listener: (context, state) {
@@ -41,7 +44,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         builder: (context, state) {
           print('Building UI State...');
           if (state is ScheduleLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator(color: Colors.orangeAccent));
           }
 
           if (state is ScheduleObjectsLoaded) {
@@ -56,13 +59,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             );
           }
 
-          return const Center(child: Text('Unbekannter Zustand.'));
+          return const Center(child: Text('Unbekannter Zustand.', style: TextStyle(color: Colors.white)));
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddObjectDialog(context),
         tooltip: 'Neues Objekt hinzufügen',
-        child: const Icon(Icons.add),
+        backgroundColor: Colors.orangeAccent, // Komplementärfarbe für den Button
+        child: const Icon(Icons.add, color: Colors.black), // Schwarze Farbe für das Icon
       ),
     );
   }
@@ -77,18 +81,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     // Fügen das ListTile für Standortinformationen hinzu, wenn verfügbar
     if (object.attributes['location'] != null) {
       childrenTiles.add(
-          ListTile(
-            title: Text('Location: ${object.attributes['location']}'),
-            subtitle: Text('City: ${object.attributes['city']}, Street: ${object.attributes['street']}'),
-          )
+        ListTile(
+          title: Text('Location: ${object.attributes['location']}', style: TextStyle(color: Colors.white)),
+          subtitle: Text('City: ${object.attributes['city']}, Street: ${object.attributes['street']}', style: TextStyle(color: Colors.white70)),
+        ),
       );
     }
 
     return Card(
+      color: Colors.grey[900], // Dunkle Kartenfarbe
       margin: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
       child: ExpansionTile(
-        title: Text(object.attributes['name'] ?? 'Unbenannt'),
-        subtitle: Text('ID: ${object.id}'),
+        title: Text(object.attributes['name'] ?? 'Unbenannt', style: TextStyle(color: Colors.orangeAccent)),
+        subtitle: Text('ID: ${object.id}', style: TextStyle(color: Colors.white70)),
         children: childrenTiles,  // Verwenden Sie die kombinierte Liste hier
       ),
     );
@@ -96,8 +101,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Widget _buildSubObjectTile(ObjectEntity subObject) {
     return ListTile(
-      title: Text(subObject.attributes['name'] ?? 'Unbenannt'),
-      subtitle: Text('Type: ${subObject.type} - ID: ${subObject.id}'),
+      title: Text(subObject.attributes['name'] ?? 'Unbenannt', style: TextStyle(color: Colors.white)),
+      subtitle: Text('Type: ${subObject.type} - ID: ${subObject.id}', style: TextStyle(color: Colors.white70)),
     );
   }
 
@@ -107,18 +112,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Neues Objekt hinzufügen'),
+          backgroundColor: Colors.grey[900], // Dunkler Hintergrund für das Dialogfeld
+          title: const Text('Neues Objekt hinzufügen', style: TextStyle(color: Colors.orangeAccent)),
           content: TextField(
             controller: nameController,
             decoration: const InputDecoration(hintText: 'Name des Objekts'),
+            style: const TextStyle(color: Colors.white), // Weiße Schrift für das Eingabefeld
           ),
           actions: [
             TextButton(
-              child: const Text('Abbrechen'),
+              child: const Text('Abbrechen', style: TextStyle(color: Colors.orangeAccent)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             TextButton(
-              child: const Text('Hinzufügen'),
+              child: const Text('Hinzufügen', style: TextStyle(color: Colors.orangeAccent)),
               onPressed: () {
                 if (nameController.text.isNotEmpty) {
                   print('Adding new object with name: ${nameController.text}');
