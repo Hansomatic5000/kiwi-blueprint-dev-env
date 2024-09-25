@@ -16,5 +16,21 @@ class ObjectEntity {
     this.subObjects = const [],
     this.relations = const [],
   });
+
+  ObjectEntity copyWith({
+    String? id,
+    String? type,
+    Map<String, dynamic>? attributes,
+    List<ObjectEntity>? subObjects,
+    List<ObjectRelation>? relations,
+  }) {
+    return ObjectEntity(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      attributes: attributes ?? this.attributes,
+      subObjects: subObjects ?? this.subObjects,
+      relations: relations ?? this.relations,
+    );
+  }
 }
 

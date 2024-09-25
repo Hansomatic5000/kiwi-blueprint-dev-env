@@ -1,4 +1,3 @@
-// lib/presentation/bloc/object_bloc.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/core/data/repositories/object_repository.dart';
@@ -22,6 +21,7 @@ class ObjectBloc extends Bloc<ObjectEvent, ObjectState> {
     on<AddObjectEvent>((event, emit) async {
       try {
         await repository.addObject(event.object);
+        // Laden Sie alle Objekte erneut, um die Liste zu aktualisieren
         final objects = await repository.getObjectsByType(event.object.type);
         emit(ObjectsLoaded(objects));
       } catch (error) {
