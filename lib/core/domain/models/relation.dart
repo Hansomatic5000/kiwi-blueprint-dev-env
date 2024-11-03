@@ -9,13 +9,6 @@ class ObjectRelation {
     required this.relationType,
   });
 
-  factory ObjectRelation.fromMap(Map<String, dynamic> map) {
-    return ObjectRelation(
-      relatedObjectId: map['relatedObjectId'],
-      relationType: map['relationType'],
-    );
-  }
-
   Map<String, dynamic> toMap() {
     return {
       'relatedObjectId': relatedObjectId,

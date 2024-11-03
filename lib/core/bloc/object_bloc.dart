@@ -21,7 +21,6 @@ class ObjectBloc extends Bloc<ObjectEvent, ObjectState> {
     on<AddObjectEvent>((event, emit) async {
       try {
         await repository.addObject(event.object);
-        // Laden Sie alle Objekte erneut, um die Liste zu aktualisieren
         final objects = await repository.getObjectsByType(event.object.type);
         emit(ObjectsLoaded(objects));
       } catch (error) {

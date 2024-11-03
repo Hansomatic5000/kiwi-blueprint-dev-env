@@ -2,12 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/infrastructure/data_transfer_objects/object_relation_dto.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:human_id/core/domain/models/object.dart';
+
 class ObjectDTO {
   final String id;
   final String type;
   final Map<String, dynamic> attributes;
   final List<ObjectDTO> subObjects;
-  final List<ObjectRelationDTO> relations;  // Assuming ObjectRelationDTO is defined elsewhere
+  final List<ObjectRelationDTO> relations;  // Unter der Annahme, dass ObjectRelationDTO definiert ist
 
   ObjectDTO({
     required this.id,
@@ -55,17 +58,6 @@ class ObjectDTO {
       relations: (map['relations'] as List<dynamic>? ?? [])
           .map((e) => ObjectRelationDTO.fromMap(e as Map<String, dynamic>))
           .toList(),
-    );
-  }
-
-  // Hinzufügen der fromEntity Methode
-  static ObjectDTO fromEntity(ObjectEntity entity) {
-    return ObjectDTO(
-      id: entity.id,
-      type: entity.type,
-      attributes: entity.attributes,
-      subObjects: entity.subObjects.map(fromEntity).toList(), // Rekursive Umwandlung für Subobjekte
-      relations: entity.relations.map((rel) => ObjectRelationDTO.fromRelation(rel)).toList(),
     );
   }
 
