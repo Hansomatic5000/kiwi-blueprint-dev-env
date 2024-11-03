@@ -12,6 +12,7 @@ class ScheduleEntity {
     this.employeeIds = const [],
   });
 
+  // Diese Methode bleibt für Shift-Objekte
   ObjectEntity toShiftObject() {
     return ObjectEntity(
       id: id,
@@ -19,6 +20,19 @@ class ScheduleEntity {
       attributes: {
         'name': name,
         'employeeIds': employeeIds,
+      },
+      subObjects: [],
+      relations: [],
+    );
+  }
+
+  // Neue Methode für Gebäude-Objekte
+  ObjectEntity toBuildingObject() {
+    return ObjectEntity(
+      id: id,
+      type: 'Building',  // Den Typ hier auf 'Building' setzen
+      attributes: {
+        'name': name,
       },
       subObjects: [],
       relations: [],

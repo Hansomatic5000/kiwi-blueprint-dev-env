@@ -1,6 +1,7 @@
 // android/build.gradle
 
 buildscript {
+    ext.kotlin_version = '1.8.0'  // Update Kotlin version to 1.8.0
     repositories {
         google()
         mavenCentral()
@@ -9,6 +10,7 @@ buildscript {
         // Hier kommt der classpath für Google Services hin
         classpath 'com.android.tools.build:gradle:7.4.2' // oder eine neuere Version
         classpath 'com.google.gms:google-services:4.4.2' // Firebase Gradle Plugin
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
 

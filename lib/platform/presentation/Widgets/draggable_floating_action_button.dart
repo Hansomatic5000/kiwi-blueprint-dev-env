@@ -6,18 +6,18 @@ class DraggableFloatingActionButton extends StatefulWidget {
   final Color backgroundColor; // Ensure this is properly defined
 
   const DraggableFloatingActionButton({
-    Key? key,
+    super.key,
     required this.onPressed,
     required this.icon,
     required this.backgroundColor,
-  }) : super(key: key);
+  });
 
   @override
   _DraggableFloatingActionButtonState createState() => _DraggableFloatingActionButtonState();
 }
 
 class _DraggableFloatingActionButtonState extends State<DraggableFloatingActionButton> {
-  Offset position = Offset(200, 500); // Default position
+  Offset position = const Offset(200, 500); // Default position
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +25,12 @@ class _DraggableFloatingActionButtonState extends State<DraggableFloatingActionB
       left: position.dx,
       top: position.dy,
       child: Draggable(
-        child: FloatingActionButton(
-          onPressed: widget.onPressed,
-          child: Icon(widget.icon, color: Colors.white),
-          backgroundColor: widget.backgroundColor,
-        ),
         feedback: Material(
           color: Colors.transparent,
           child: FloatingActionButton(
             onPressed: widget.onPressed,
-            child: Icon(widget.icon, color: Colors.white.withOpacity(0.5)),
             backgroundColor: widget.backgroundColor.withOpacity(0.5),
+            child: Icon(widget.icon, color: Colors.white.withOpacity(0.5)),
           ),
         ),
         onDragEnd: (details) {
@@ -46,6 +41,11 @@ class _DraggableFloatingActionButtonState extends State<DraggableFloatingActionB
             );
           });
         },
+        child: FloatingActionButton(
+          onPressed: widget.onPressed,
+          backgroundColor: widget.backgroundColor,
+          child: Icon(widget.icon, color: Colors.white),
+        ),
       ),
     );
   }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:human_id/platform/presentation/bloc/platform_bloc.dart';
-import 'package:human_id/platform/presentation/bloc/platform_state.dart';
 import 'package:human_id/platform/presentation/bloc/platform_event.dart';
+import 'package:human_id/platform/presentation/bloc/platform_state.dart';
 import 'package:human_id/platform/domain/app.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:human_id/platform/presentation/widgets/draggable_floating_action_button.dart';
@@ -33,12 +33,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: Colors.black,  // Black background
       appBar: AppBar(
-        title: const Text('Dashboard', style: TextStyle(color: Colors.orangeAccent)),
+        title: const Text('Dashboard', style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.black,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.orangeAccent),
+            icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
               await _auth.signOut();
               Navigator.pushReplacementNamed(context, '/login');
@@ -67,7 +67,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     return GestureDetector(
                       onTap: () => _navigateToApp(context, app),
                       child: Card(
-                        color: Colors.grey[900],
+                        color: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -76,24 +76,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             Text(
                               app.name,
-                              style: const TextStyle(color: Colors.orangeAccent),
+                              style: const TextStyle(color: Colors.black),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 10),
-                            ElevatedButton(
-                              onPressed: () {
-                                context.read<PlatformBloc>().add(UnsubscribeAppEvent(app.name));
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 8, top: 8), // Anpassen des Abstands nach rechts und unten
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black, // Schwarzer Hintergrund
+                                    borderRadius: BorderRadius.circular(15), // Kreisförmige Ecken
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.close, size: 20),
+                                    color: Colors.white, // Weißes Kreuz
+                                    onPressed: () {
+                                      context.read<PlatformBloc>().add(UnsubscribeAppEvent(app.name));
+                                    },
+                                  ),
                                 ),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),  // Reduced padding
-                              ),
-                              child: Text(
-                                'Deinstallieren',
-                                style: TextStyle(color: Colors.black, fontSize: 12),  // Smaller text
                               ),
                             ),
                           ],
@@ -119,8 +122,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 isAppListVisible = !isAppListVisible;
               });
             },
+            backgroundColor: Colors.green,
             icon: Icons.settings,
-            backgroundColor: Colors.orangeAccent,
           ),
         ],
       ),
@@ -185,7 +188,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-
   void _navigateToApp(BuildContext context, App app) {
     if (app.isInstalled) {
       Navigator.push(
@@ -196,7 +198,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${app.name} is not installed.', style: TextStyle(color: Colors.orangeAccent))),
+        SnackBar(content: Text('${app.name} is not installed.', style: const TextStyle(color: Colors.orangeAccent))),
       );
     }
   }

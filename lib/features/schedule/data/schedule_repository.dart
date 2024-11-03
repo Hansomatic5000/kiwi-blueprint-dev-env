@@ -8,4 +8,5 @@ abstract class ScheduleRepository extends ObjectRepository {
   Future<void> updateShift(ObjectEntity shift);
   Future<void> deleteShift(String shiftId);
   Future<void> assignEmployee(String shiftId, String employeeId);
+  Future<List<ObjectEntity>> getAllObjects();  // Hinzufügen dieser Methode
 }

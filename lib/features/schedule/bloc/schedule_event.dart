@@ -14,7 +14,7 @@ class LoadObjectsEvent extends ScheduleEvent {
   LoadObjectsEvent(this.objectType);
 
   @override
-  List<Object?> get props => [objectType];
+  List<Object?> get props => [];  // Keine Parameter, leere Liste
 }
 
 class AddObjectEvent extends ScheduleEvent {

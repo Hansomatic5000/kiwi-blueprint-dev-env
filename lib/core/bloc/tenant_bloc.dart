@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:human_id/core/domain/models/tenant.dart';
 import 'package:human_id/core/data/repositories/tenant_repository.dart';
 import 'tenant_event.dart';
 import 'tenant_state.dart';
