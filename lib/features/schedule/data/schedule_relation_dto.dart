@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';  // Import für Timestamp
 import 'package:human_id/core/domain/models/relation.dart';
-import 'package:human_id/features/schedule/domain/models/schedule_relation.dart';
 
 class ScheduleRelationDTO {
   final String relatedObjectId;

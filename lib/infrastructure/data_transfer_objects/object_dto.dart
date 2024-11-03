@@ -2,8 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/infrastructure/data_transfer_objects/object_relation_dto.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:human_id/core/domain/models/object.dart';
 
 class ObjectDTO {
   final String id;

@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/core/data/repositories/object_repository.dart';
 import 'object_event.dart';
 import 'object_state.dart';

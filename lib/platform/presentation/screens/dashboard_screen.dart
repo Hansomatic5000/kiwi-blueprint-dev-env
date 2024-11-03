@@ -198,7 +198,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${app.name} is not installed.', style: TextStyle(color: Colors.orangeAccent))),
+        SnackBar(content: Text('${app.name} is not installed.', style: const TextStyle(color: Colors.orangeAccent))),
       );
     }
   }

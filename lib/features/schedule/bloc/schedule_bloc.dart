@@ -43,7 +43,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
         await repository.addObject(event.object);
         List<ObjectEntity> objects = await repository.getObjectsByType('');  // Nutze hier ebenfalls einen leeren String oder spezifischen Standard
         print('Objekt hinzugefügt, UI mit neuer Objektliste aktualisieren');
-        emit(ScheduleObjectsLoaded(objects, {}, {}));
+        emit(ScheduleObjectsLoaded(objects, const {}, const {}));
       } catch (e) {
         print('Fehler beim Hinzufügen des Objekts: $e');
         emit(ScheduleError(e.toString()));
@@ -56,7 +56,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
         await repository.addSubObject(event.parentObjectId, event.subObject);
         List<ObjectEntity> objects = await repository.getObjectsByType('');  // Auch hier den leeren String verwenden
         print('Unterobjekt hinzugefügt, UI aktualisieren');
-        emit(ScheduleObjectsLoaded(objects, {}, {}));
+        emit(ScheduleObjectsLoaded(objects, const {}, const {}));
       } catch (e) {
         print('Fehler beim Hinzufügen des Unterobjekts: $e');
         emit(ScheduleError(e.toString()));

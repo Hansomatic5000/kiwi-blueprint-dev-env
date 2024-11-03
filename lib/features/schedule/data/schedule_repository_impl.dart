@@ -6,7 +6,7 @@ import 'package:human_id/core/domain/models/object.dart';
 import 'package:human_id/infrastructure/data_transfer_objects/object_dto.dart';
 
 class ScheduleRepositoryImpl extends ObjectRepositoryImpl implements ScheduleRepository {
-  ScheduleRepositoryImpl(FirebaseFirestore firestore) : super(firestore);
+  ScheduleRepositoryImpl(super.firestore);
 
   @override
   Future<List<ObjectEntity>> getShiftsByObject(String objectId) async {
@@ -14,7 +14,7 @@ class ScheduleRepositoryImpl extends ObjectRepositoryImpl implements ScheduleRep
       var startTime = DateTime.now();
       var snapshot = await firestore.collection('shifts').where('objectRef', isEqualTo: firestore.doc('objects/$objectId')).get();
       var shifts = snapshot.docs.map((doc) {
-        var data = doc.data() as Map<String, dynamic>;
+        var data = doc.data();
         DateTime shiftStartTime = (data['startTime'] as Timestamp).toDate();
         DateTime shiftEndTime = (data['endTime'] as Timestamp).toDate();
         print('Shift ID: ${doc.id} - Name: ${data['name']} - Start Time: $shiftStartTime - End Time: $shiftEndTime');

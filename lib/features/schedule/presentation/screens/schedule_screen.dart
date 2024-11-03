@@ -9,7 +9,7 @@ import 'package:intl/intl.dart'; // Importiere intl für die Formatierung
 import 'package:human_id/features/schedule/domain/models/schedule_entity.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({Key? key}) : super(key: key);
+  const ScheduleScreen({super.key});
 
   @override
   _ScheduleScreenState createState() => _ScheduleScreenState();
@@ -76,25 +76,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(object.attributes['name'] ?? 'Unbenannt', style: TextStyle(color: Colors.orangeAccent)),
+              child: Text(object.attributes['name'] ?? 'Unbenannt', style: const TextStyle(color: Colors.orangeAccent)),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  icon: Icon(Icons.home, color: Colors.white),
+                  icon: const Icon(Icons.home, color: Colors.white),
                   onPressed: () {
                     print('Add Object Icon pressed');
                   },
                 ),
                 IconButton(
-                  icon: Icon(Icons.schedule, color: Colors.white),
+                  icon: const Icon(Icons.schedule, color: Colors.white),
                   onPressed: () {
                     print('Add Shift Icon pressed');
                   },
                 ),
                 IconButton(
-                  icon: Icon(Icons.person_add, color: Colors.white),
+                  icon: const Icon(Icons.person_add, color: Colors.white),
                   onPressed: () {
                     print('Add Employee Icon pressed');
                   },
@@ -103,9 +103,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             )
           ],
         ),
-        subtitle: Text('ID: ${object.id}', style: TextStyle(color: Colors.white70)),
+        subtitle: Text('ID: ${object.id}', style: const TextStyle(color: Colors.white70)),
         children: [
-          ...shifts.map((shift) => _buildShiftTile(shift, employeesMap[shift.id] ?? [])).toList(),
+          ...shifts.map((shift) => _buildShiftTile(shift, employeesMap[shift.id] ?? [])),
         ],
       ),
     );
@@ -113,7 +113,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Widget _buildShiftTile(ObjectEntity shift, List<ObjectEntity> employees) {
     return ListTile(
-      title: Text('${shift.attributes['name']} (${_formatTimestamp(shift.attributes['startTime'])} - ${_formatTimestamp(shift.attributes['endTime'])})', style: TextStyle(color: Colors.white)),
+      title: Text('${shift.attributes['name']} (${_formatTimestamp(shift.attributes['startTime'])} - ${_formatTimestamp(shift.attributes['endTime'])})', style: const TextStyle(color: Colors.white)),
       subtitle: Wrap(
         children: employees.map((e) => _buildEmployeeChip(e)).toList(),
       ),
@@ -122,7 +122,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Widget _buildEmployeeChip(ObjectEntity employee) {
     return Chip(
-      label: Text(employee.attributes['name'], style: TextStyle(color: Colors.white)),
+      label: Text(employee.attributes['name'], style: const TextStyle(color: Colors.white)),
       backgroundColor: Colors.lightGreen,
       onDeleted: () {
         print('Deleting employee: ${employee.attributes['name']}');

@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: <Widget>[
               TextFormField(
                 controller: _emailController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'E-Mail',
                   labelStyle: TextStyle(color: Colors.black54),
                   prefixIcon: Icon(Icons.email, color: Colors.black),
@@ -53,28 +53,28 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 keyboardType: TextInputType.emailAddress,
-                style: TextStyle(color: Colors.black),
+                style: const TextStyle(color: Colors.black),
               ),
               const SizedBox(height: 20),
               TextFormField(
                 controller: _passwordController,
                 decoration: InputDecoration(
                   labelText: 'Passwort',
-                  labelStyle: TextStyle(color: Colors.black54),
-                  prefixIcon: Icon(Icons.lock, color: Colors.black),
-                  border: OutlineInputBorder(),
-                  focusedBorder: OutlineInputBorder(
+                  labelStyle: const TextStyle(color: Colors.black54),
+                  prefixIcon: const Icon(Icons.lock, color: Colors.black),
+                  border: const OutlineInputBorder(),
+                  focusedBorder: const OutlineInputBorder(
                     borderSide: BorderSide(color: Colors.black),
                   ),
                   suffixIcon: IconButton(
-                    icon: Icon(Icons.visibility, color: Colors.black),
+                    icon: const Icon(Icons.visibility, color: Colors.black),
                     onPressed: () {
                       // Logik zum Umschalten der Passwort-Sichtbarkeit
                     },
                   ),
                 ),
                 obscureText: true,
-                style: TextStyle(color: Colors.black),
+                style: const TextStyle(color: Colors.black),
               ),
               const SizedBox(height: 30),
               ElevatedButton(
@@ -83,8 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     _emailController.text,
                     _passwordController.text,
                   );
-                },
-                child: const Text('Anmelden', style: TextStyle(color: Colors.white)), // Weißer Text
+                }, // Weißer Text
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   shape: RoundedRectangleBorder(
@@ -92,6 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 15),
                 ),
+                child: const Text('Anmelden', style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
