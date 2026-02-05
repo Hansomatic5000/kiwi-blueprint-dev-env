@@ -9,6 +9,7 @@ $ErrorActionPreference = "Stop"
 
 $ROOT = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PY   = Join-Path $ROOT ".venv\Scripts\python.exe"
+$API  = Join-Path $ROOT "api"
 
 function Require-Venv {
   if (-not (Test-Path $PY)) { throw "Missing .venv at repo root. Run: .\tasks.ps1 setup" }
@@ -29,15 +30,25 @@ switch ($Task) {
   "run" {
     Require-Venv
     $env:PORT = "8000"
-    & $PY -m uvicorn api.app.main:app --reload --host 127.0.0.1 --port $env:PORT
+    Push-Location $API
+    try {
+      & $PY -m uvicorn app.main:app --reload --host 127.0.0.1 --port $env:PORT
+    } finally {
+      Pop-Location
+    }
   }
 
   "smoke" {
     $base = "http://127.0.0.1:8000"
-    irm "$base/healthz" -UseBasicParsing | Out-Null
-    irm "$base/readyz"  -UseBasicParsing | Out-Null
+    $h = irm "$base/healthz" -UseBasicParsing
+    if ($h.status -ne "ok") { throw "healthz failed" }
+
+    $r = irm "$base/readyz" -UseBasicParsing
+    if ($r.status -ne "ok") { throw "readyz failed" }
+
     $v = irm "$base/version" -UseBasicParsing
-    if (-not $v.version) { throw "Smoke failed: missing version" }
+    if (-not $v.version) { throw "version failed: missing version" }
+
     Write-Host "Smoke OK: version=$($v.version) commit=$($v.commit)"
   }
 
