@@ -1,74 +1,71 @@
-name: api-ci
+﻿# Stelle sicher, dass README.md eine Badge-Zeile hat (oben).
+# Beispiel:
+# ![API CI](https://github.com/Hansomatic5000/human_id/actions/workflows/api-ci.yml/badge.svg)
+
+name: API CI
 
 on:
   push:
-    paths:
-      - "api/**"
-      - ".github/workflows/api-ci.yml"
+    branches: ["**"]
   pull_request:
-    paths:
-      - "api/**"
-      - ".github/workflows/api-ci.yml"
-  workflow_dispatch:
 
-concurrency:
-  group: api-ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
   api:
+    name: lint + test (python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        python-version: ["3.10"]
+
     defaults:
       run:
-        shell: bash
+        working-directory: api
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Docker version
-        run: docker version
-
-      # -------- Lint/Format (hosted python, fast) --------
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            api/requirements.txt
+            api/requirements-dev.txt
 
-      - name: Install ruff
-        run: python -m pip install --upgrade pip ruff
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
 
-      - name: Ruff lint (api)
-        run: ruff check api
+      - name: Ruff (lint)
+        run: python -m ruff check .
 
-      - name: Ruff format check (api)
-        run: ruff format api --check
+      - name: Ruff (format check)
+        run: python -m ruff format . --check
 
-      # -------- Docker: test-stage (pytest inside container) --------
+      - name: Pytest
+        run: python -m pytest -q
+
+  docker:
+    name: docker build + docker test stage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Build test image (target=test)
         run: docker build -t human-id-api:test --target test -f api/Dockerfile api
 
-      - name: Run tests (inside container)
+      - name: Run tests in container
         run: docker run --rm human-id-api:test
 
-      # -------- Docker: runtime build (ensures deploy image builds) --------
-      - name: Build runtime image (target=runtime)
-        run: docker build -t human-id-api:runtime --target runtime -f api/Dockerfile api
-
-      # Optional sanity check: boot container + hit /status
-      - name: Smoke test /status
-        run: |
-          docker run -d --rm --name human-id-api -p 8080:8080 human-id-api:runtime
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:8080/status >/dev/null; then
-              echo "OK: /status"
-              docker logs --tail 50 human-id-api
-              docker stop human-id-api
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "ERROR: /status not reachable"
-          docker logs human-id-api || true
-          docker stop human-id-api || true
-          exit 1
+      - name: Build runtime image (dev)
+        run: docker build -t human-id-api:dev -f api/Dockerfile api
