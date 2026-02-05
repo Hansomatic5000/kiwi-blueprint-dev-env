@@ -1,3 +1,4 @@
+
 # Miscellaneous
 *.class
 *.log
@@ -14,6 +15,10 @@ migrate_working_dir/
 **/__pycache__/
 **/.pytest_cache/
 *.pyc
+
+# Archives
+*.zip
+
 
 # IntelliJ related
 *.iml
