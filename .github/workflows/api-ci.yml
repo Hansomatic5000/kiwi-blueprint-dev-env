@@ -41,3 +41,15 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest -q
+
+      - name: Lint (ruff)
+        run: |
+          python -m ruff check . --fix
+
+      - name: Format check (ruff)
+        run: |
+          python -m ruff format . --check
+
+      - name: Run tests
+        run: |
+          python -m pytest -q
