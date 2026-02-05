@@ -1,0 +1,13 @@
+# Normalize line endings in repo
+* text=auto
+
+# Enforce LF for config/docs/scripts (keine CRLF-Warnungen mehr)
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.md   text eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
+
+# Windows scripts keep CRLF if you ever add them
+*.bat  text eol=crlf
+*.ps1  text eol=crlf

@@ -19,6 +19,20 @@ migrate_working_dir/
 # Archives
 *.zip
 
+# Python
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+# Archives / local dumps
+*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
 
 # IntelliJ related
 *.iml
