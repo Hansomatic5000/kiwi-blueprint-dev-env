@@ -1,55 +1,74 @@
 name: api-ci
 
 on:
-  pull_request:
-    branches: [ "main" ]
-    paths:
-      - "api/**"
-      - ".github/workflows/api-ci.yml"
   push:
-    branches: [ "main" ]
     paths:
       - "api/**"
       - ".github/workflows/api-ci.yml"
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/api-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  api:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: api
+        shell: bash
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Docker version
+        run: docker version
+
+      # -------- Lint/Format (hosted python, fast) --------
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-          cache: "pip"
-          cache-dependency-path: |
-            api/requirements.txt
-            api/requirements-dev.txt
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          python -m pip install -r requirements-dev.txt
+      - name: Install ruff
+        run: python -m pip install --upgrade pip ruff
 
-      - name: Run tests
-        run: |
-          python -m pytest -q
+      - name: Ruff lint (api)
+        run: ruff check api
 
-      - name: Lint (ruff)
-        run: |
-          python -m ruff check . --fix
+      - name: Ruff format check (api)
+        run: ruff format api --check
 
-      - name: Format check (ruff)
-        run: |
-          python -m ruff format . --check
+      # -------- Docker: test-stage (pytest inside container) --------
+      - name: Build test image (target=test)
+        run: docker build -t human-id-api:test --target test -f api/Dockerfile api
 
-      - name: Run tests
+      - name: Run tests (inside container)
+        run: docker run --rm human-id-api:test
+
+      # -------- Docker: runtime build (ensures deploy image builds) --------
+      - name: Build runtime image (target=runtime)
+        run: docker build -t human-id-api:runtime --target runtime -f api/Dockerfile api
+
+      # Optional sanity check: boot container + hit /status
+      - name: Smoke test /status
         run: |
-          python -m pytest -q
+          docker run -d --rm --name human-id-api -p 8080:8080 human-id-api:runtime
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/status >/dev/null; then
+              echo "OK: /status"
+              docker logs --tail 50 human-id-api
+              docker stop human-id-api
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: /status not reachable"
+          docker logs human-id-api || true
+          docker stop human-id-api || true
+          exit 1
