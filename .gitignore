@@ -9,6 +9,11 @@
 .history
 .svn/
 migrate_working_dir/
+# Python
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
 
 # IntelliJ related
 *.iml
