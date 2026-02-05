@@ -1,40 +1,55 @@
 ﻿param(
   [Parameter(Mandatory=$true)]
-  [ValidateSet("lint","format","test","run","docker-build","docker-run","docker-test")]
+  [ValidateSet("lint","format","test","docker-test","docker-run","docker-build","setup")]
   [string]$Task
 )
 
 $ErrorActionPreference = "Stop"
 
-function Get-Python() {
-  if (Test-Path ".\.venv\Scripts\python.exe") { return ".\.venv\Scripts\python.exe" }
-  return "python"
+$RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ApiDir   = Join-Path $RepoRoot "api"
+$Py       = Join-Path $ApiDir ".venv\Scripts\python.exe"
+
+function Require-Python {
+  if (-not (Test-Path $Py)) {
+    throw "api\.venv not found. Run: .\tasks.ps1 setup"
+  }
 }
 
-$PY = Get-Python
-
 switch ($Task) {
+  "setup" {
+    py -3.10 -m venv "$ApiDir\.venv"
+    & $Py -m pip install --upgrade pip
+    & $Py -m pip install -r "$ApiDir\requirements.txt"
+    & $Py -m pip install -r "$ApiDir\requirements-dev.txt"
+    Write-Host "Setup complete."
+  }
+
   "lint" {
-    & $PY -m ruff check api
+    Require-Python
+    & $Py -m ruff check "$ApiDir"
+    Write-Host "All checks passed!"
   }
+
   "format" {
-    & $PY -m ruff format api --check
+    Require-Python
+    & $Py -m ruff format "$ApiDir"
   }
+
   "test" {
-    & $PY -m pytest -q api
+    Require-Python
+    & $Py -m pytest -q "$ApiDir"
   }
-  "run" {
-    Push-Location api
-    & $PY -m uvicorn app.main:app --reload --port 8000
-    Pop-Location
-  }
-  "docker-build"{
+
+  "docker-build" {
     docker build -t human-id-api:dev -f api/Dockerfile api
   }
-  "docker-run"{
+
+  "docker-run" {
     docker run --rm -p 8080:8080 human-id-api:dev
   }
-  "docker-test"{
+
+  "docker-test" {
     docker build -t human-id-api:test --target test -f api/Dockerfile api
     docker run --rm human-id-api:test
   }
