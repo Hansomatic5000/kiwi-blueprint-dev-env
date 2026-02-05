@@ -1,44 +1,47 @@
-﻿param(
-  [Parameter(Mandatory=$true)]
-  [ValidateSet("lint","format","test","docker-test","docker-run","docker-build","setup")]
+﻿[CmdletBinding()]
+param(
+  [Parameter(Mandatory = $true, Position = 0)]
+  [ValidateSet("setup","lint","format","test","docker-build","docker-run","docker-test")]
   [string]$Task
 )
 
 $ErrorActionPreference = "Stop"
 
-$RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ApiDir   = Join-Path $RepoRoot "api"
-$Py       = Join-Path $ApiDir ".venv\Scripts\python.exe"
+# Repo root = folder containing this script
+$ROOT  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$PY    = Join-Path $ROOT ".venv\Scripts\python.exe"
+$PIP   = @($PY, "-m", "pip")
+$RUFF  = @($PY, "-m", "ruff")
+$PYTEST= @($PY, "-m", "pytest")
 
-function Require-Python {
-  if (-not (Test-Path $Py)) {
-    throw "api\.venv not found. Run: .\tasks.ps1 setup"
+function Require-Venv {
+  if (-not (Test-Path $PY)) {
+    throw "Missing .venv at repo root. Run: .\tasks.ps1 setup"
   }
 }
 
 switch ($Task) {
   "setup" {
-    py -3.10 -m venv "$ApiDir\.venv"
-    & $Py -m pip install --upgrade pip
-    & $Py -m pip install -r "$ApiDir\requirements.txt"
-    & $Py -m pip install -r "$ApiDir\requirements-dev.txt"
+    py -3.10 -m venv (Join-Path $ROOT ".venv")
+    & $PY -m pip install --upgrade pip
+    & $PY -m pip install -r (Join-Path $ROOT "api\requirements.txt") -r (Join-Path $ROOT "api\requirements-dev.txt")
     Write-Host "Setup complete."
   }
 
   "lint" {
-    Require-Python
-    & $Py -m ruff check "$ApiDir"
+    Require-Venv
+    & $PY -m ruff check api
     Write-Host "All checks passed!"
   }
 
   "format" {
-    Require-Python
-    & $Py -m ruff format "$ApiDir"
+    Require-Venv
+    & $PY -m ruff format api
   }
 
   "test" {
-    Require-Python
-    & $Py -m pytest -q "$ApiDir"
+    Require-Venv
+    & $PY -m pytest -q api
   }
 
   "docker-build" {
