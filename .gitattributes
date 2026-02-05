@@ -1,28 +1,15 @@
-# Normalize line endings in repo
+﻿# Normalize line endings repo-wide
 * text=auto
 
-# Enforce LF for config/docs/scripts (keine CRLF-Warnungen mehr)
-*.yml  text eol=lf
+# Python / configs / docker should be LF
+*.py text eol=lf
+*.yml text eol=lf
 *.yaml text eol=lf
-*.md   text eol=lf
-*.sh   text eol=lf
-*.py   text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.md text eol=lf
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
 
-# Windows scripts keep CRLF if you ever add them
-*.bat  text eol=crlf
-*.ps1  text eol=crlf
-
-# Flutter / Dart / JSON / plist: keep consistent
-*.dart text eol=lf
-*.json text eol=lf
-*.plist text eol=lf
-*.txt  text eol=lf
-
-*.ps1 text eol=lf
-*.psm1 text eol=lf
-*.psd1 text eol=lf
-# Force LF for repo scripts & config
-*.ps1  text eol=lf
-*.yml  text eol=lf
-*.yaml text eol=lf
-*.md   text eol=lf
+# PowerShell stays CRLF on Windows
+*.ps1 text eol=crlf

@@ -1,8 +1,26 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="Human ID API")
+from .version import get_build_info
+
+app = FastAPI()
 
 
 @app.get("/status")
-def status() -> dict:
+def status():
     return {"status": "ok"}
+
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+def readyz():
+    return {"status": "ok"}
+
+
+@app.get("/version")
+def version():
+    bi = get_build_info()
+    return {"version": bi.version, "commit": bi.commit}
