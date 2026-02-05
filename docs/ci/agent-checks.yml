@@ -1,0 +1,20 @@
+﻿# Agent-Checkliste für alle PRs (Codex + Mensch)
+
+steps:
+  - name: Build Flutter App
+    run: flutter build apk
+
+  - name: Static Analysis
+    run: flutter analyze
+
+  - name: Run Tests
+    run: flutter test
+
+  - name: (Optional) Firebase emu check
+    run: firebase emulators:exec --only firestore "flutter test"
+
+  - name: Python Lint (wenn Python enthalten)
+    run: black --check .
+
+  - name: Python Tests (wenn vorhanden)
+    run: pytest
